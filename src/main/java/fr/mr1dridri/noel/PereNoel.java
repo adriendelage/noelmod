@@ -93,7 +93,7 @@ public final class PereNoel {
                 reset();
                 return;
             }
-            if (NoelMod.tick() >= finTick || (santaLevel == ow && !nuit)) {
+            if (NoelMod.tick() >= finTick) { // il reste toute la durée prévue, de jour comme de nuit
                 partir(s, true);
                 return;
             }

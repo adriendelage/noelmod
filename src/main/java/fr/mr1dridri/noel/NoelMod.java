@@ -79,6 +79,7 @@ public class NoelMod implements ModInitializer {
             data = NoelData.load(s.getWorldPath(LevelResource.ROOT).resolve("noelmod_data.json"));
             Ambiance.auDemarrage(s);
             Villages.auDemarrage(s);
+            Traineaux.auDemarrage(s);
             LOGGER.info("[NoelMod] Ho ho ho ! Mod de Noël chargé ({}).", saisonActive() ? "saison active" : "hors saison");
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -113,6 +114,7 @@ public class NoelMod implements ModInitializer {
             PereNoel.tick(s);
             Bataille.tick(s);
             Villages.tick(s);
+            Traineaux.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));

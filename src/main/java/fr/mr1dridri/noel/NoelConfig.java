@@ -48,6 +48,11 @@ public class NoelConfig {
     public boolean villagesLampadaires = true;
     public boolean villagesNeige = true;
 
+    // --- Traîneaux du Père Noël (structures avec coffre de cadeaux) ---
+    public boolean traineaux = true;
+    /** En moyenne 1 traîneau pour N chunks (200 ≈ un tous les 225 blocs, moins en terrain accidenté). */
+    public int traineauxRarete = 200;
+
     // --- Pack de ressources ---
     /** true quand le pack de Noël est imposé dans server.properties : textures des cadeaux + skin du Père Noël. */
     public boolean packRessources = false;

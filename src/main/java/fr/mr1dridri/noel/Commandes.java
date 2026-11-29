@@ -79,6 +79,31 @@ public final class Commandes {
                             c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aDécoration automatique des villages réactivée."), true);
                             return 1;
                         })))
+                .then(literal("traineaux").requires(OP)
+                        .executes(c -> {
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§fTraîneaux posés : §e" + Traineaux.nombre()
+                                    + "§f — apparition auto " + (Traineaux.desactive() ? "§cdésactivée" : "§aactive")
+                                    + "\n§7/noel traineaux ici | retirer | activer"), false);
+                            return 1;
+                        })
+                        .then(literal("ici").executes(c -> {
+                            var src = c.getSource();
+                            var dir = src.getEntity() != null ? src.getEntity().getDirection() : net.minecraft.core.Direction.NORTH;
+                            boolean ok = Traineaux.forcer(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), dir);
+                            if (!ok) { src.sendFailure(Fx.txt("Pas de terrain assez plat (8×8) à moins de 40 blocs.")); return 0; }
+                            src.sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aTraîneau posé à côté de toi !"), true);
+                            return 1;
+                        }))
+                        .then(literal("retirer").executes(c -> {
+                            int n = Traineaux.toutRetirer(c.getSource().getServer().overworld());
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§e" + n + " blocs de traîneaux retirés. Apparition désactivée (§f/noel traineaux activer§e)."), true);
+                            return 1;
+                        }))
+                        .then(literal("activer").executes(c -> {
+                            Traineaux.reactiver();
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aApparition des traîneaux réactivée."), true);
+                            return 1;
+                        })))
                 .then(literal("jingle").requires(OP).executes(c -> { Fx.jingleBells(c.getSource().getServer()); return 1; }))
                 .then(literal("reload").requires(OP).executes(c -> {
                     NoelMod.rechargerConfig();
@@ -113,7 +138,7 @@ public final class Commandes {
         sb.append("§7🎁 Les cadeaux s'ouvrent d'un clic droit. Certains monstres en volent...");
         if (OP.test(src)) {
             sb.append("\n§6Admin : §e/bataille start [min]§7, §e/bataille stop§7, §e/noel perenoel§7, §e/noel renvoyer§7, ")
-              .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel reload");
+              .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }
