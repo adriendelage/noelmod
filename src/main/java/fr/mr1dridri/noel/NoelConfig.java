@@ -42,6 +42,10 @@ public class NoelConfig {
     public boolean villagesDecores = true;
     public boolean villagesSapin = true;
     public boolean villagesLanternes = true;
+    /** Lumières sous les débords de toit + guirlandes tendues au-dessus des rues. */
+    public boolean villagesGuirlandes = true;
+    /** Lampadaires (barrière + lanterne) le long des chemins. */
+    public boolean villagesLampadaires = true;
     public boolean villagesNeige = true;
 
     // --- Pack de ressources ---

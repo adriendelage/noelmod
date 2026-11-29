@@ -6,7 +6,7 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Calendrier de l'Avent** : `/avent` ouvre la case du jour (1→25 déc.), `/avent calendrier` affiche la grille. Le 24 = tenue de Père Noël, le 25 = gros lot.
 - **Père Noël** : il passe les nuits de décembre près d'un joueur (Jingle Bells, feux d'artifice) ; clic droit = un cadeau par joueur et par visite.
 - **Cadeaux** : clic droit pour les ouvrir. Les monstres tués en lâchent parfois.
-- **Villages décorés** : quand un joueur approche d'un village (existant ou nouveau) : grand sapin illuminé près de la cloche avec cadeaux et bougies, lanternes aux portes, neige autour des maisons. Tout est journalisé (`world/noelmod_villages/`) et retirable.
+- **Villages décorés** : quand un joueur approche d'un village (existant ou nouveau) : grand sapin illuminé près de la cloche avec cadeaux et bougies, lumières sous les débords de toit, guirlandes (chaîne + tubes lumineux) tendues entre les maisons au-dessus des rues, lampadaires le long des chemins, lanternes aux portes, neige autour des maisons. Tout est journalisé (`world/noelmod_villages/`) et retirable.
 - **Ambiance** : flocons, titre de bienvenue + compte à rebours, MOTD, cloches à minuit, zombies lutins, feux d'artifice les 24-25.
 - **Bataille de boules de neige** : `/bataille start [min]`, barre de boss, recharge auto, podium récompensé.
 
@@ -21,7 +21,7 @@ Dans `server.properties` : `resource-pack=<URL raw du zip>`, `resource-pack-sha1
 puis `"packRessources": true` dans `config/noelmod.json` et `/noel reload`.
 
 ## Config : `config/noelmod.json`
-`actifToutLeTemps` (tests hors décembre), `jourForce`, `villagesDecores`/`villagesSapin`/`villagesLanternes`/`villagesNeige`, `packRessources`, chances, durées... puis `/noel reload`.
+`actifToutLeTemps` (tests hors décembre), `jourForce`, `villagesDecores`/`villagesSapin`/`villagesLanternes`/`villagesGuirlandes`/`villagesLampadaires`/`villagesNeige`, `packRessources`, chances, durées... puis `/noel reload`.
 
 ## Recompiler
 `build.bat` : JDK 25 + jars de `..\ServMinecraft`, sans Gradle ni Internet ; copie le jar dans `..\ServMinecraft\mods`.

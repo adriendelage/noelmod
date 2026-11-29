@@ -13,6 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -252,6 +254,9 @@ public final class Villages {
             }
         }
 
+        if (NoelMod.config.villagesGuirlandes) guirlandes(level, cle, pieces, rnd, plan, reserves);
+        if (NoelMod.config.villagesLampadaires) lampadaires(level, cle, bb, plan, reserves);
+
         if (NoelMod.config.villagesNeige) {
             // Neige uniquement autour des pièces du village (maisons, rues, place), pas sur tout le rectangle.
             BlockState neige = Blocks.SNOW.defaultBlockState();
@@ -282,6 +287,109 @@ public final class Villages {
         aPoser.addAll(plan);
         Fx.broadcast(NoelMod.server, "§a🎄 Un village s'habille pour Noël près de §f" + cloche.getX() + " " + cloche.getZ() + "§a !");
         NoelMod.LOGGER.info("[NoelMod] village {} : {} blocs de décoration planifiés", cle, plan.size());
+    }
+
+    private static boolean air(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).isAir();
+    }
+
+    /**
+     * Lumières sous les débords de toit (lanternes et lanternes d'âme en alternance)
+     * et guirlandes (chaîne + tubes lumineux) tendues entre deux maisons au-dessus des rues.
+     */
+    private static void guirlandes(ServerLevel level, String cle, List<StructurePiece> pieces, RandomSource rnd,
+                                   List<Pose> plan, Set<BlockPos> reserves) {
+        BlockState lanterne = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+        BlockState ame = Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+        int lumieres = 0, fils = 0;
+        for (StructurePiece piece : pieces) {
+            BoundingBox pb = piece.getBoundingBox();
+            if (pb.getXSpan() * pb.getZSpan() > 40 * 40 || pb.getYSpan() < 4) continue; // rues et grandes pièces
+            for (int x = pb.minX() - 1; x <= pb.maxX() + 1; x++) {
+                for (int z = pb.minZ() - 1; z <= pb.maxZ() + 1; z++) {
+                    for (int y = pb.minY() + 3; y <= pb.maxY() + 1; y++) {
+                        BlockPos p = new BlockPos(x, y, z);
+                        if (reserves.contains(p) || !air(level, p)) continue;
+                        BlockPos dessus = p.above();
+                        if (!level.getBlockState(dessus).isFaceSturdy(level, dessus, Direction.DOWN)) continue;
+                        if (!air(level, p.below()) || !air(level, p.below(2))) continue;
+                        Direction ouvert = null;
+                        for (Direction d : Direction.Plane.HORIZONTAL) {
+                            BlockPos q = p.relative(d);
+                            if (air(level, q) && level.getHeight(Heightmap.Types.MOTION_BLOCKING, q.getX(), q.getZ()) <= q.getY()) {
+                                ouvert = d;
+                                break;
+                            }
+                        }
+                        if (ouvert == null) continue; // plafond intérieur, pas un débord de toit
+                        if (((x + z) & 1) == 0 && lumieres < 120) {
+                            ajouter(plan, reserves, cle, p, (((x + z) >> 1) & 1) == 0 ? lanterne : ame);
+                            lumieres++;
+                        }
+                        if (fils < 12 && rnd.nextFloat() < 0.12f && fil(level, cle, p, ouvert, plan, reserves)) fils++;
+                    }
+                }
+            }
+        }
+    }
+
+    /** Tend une guirlande depuis un débord de toit jusqu'au mur d'en face (4 à 12 blocs). */
+    private static boolean fil(ServerLevel level, String cle, BlockPos depart, Direction d, List<Pose> plan, Set<BlockPos> reserves) {
+        List<BlockPos> chemin = new ArrayList<>();
+        for (int k = 1; k <= 13; k++) {
+            BlockPos s = depart.relative(d, k);
+            if (air(level, s)) {
+                if (reserves.contains(s) || !air(level, s.below()) || !air(level, s.below(2))) return false;
+                chemin.add(s);
+                continue;
+            }
+            BlockState fin = level.getBlockState(s);
+            if (chemin.size() < 4 || !solide(fin)) return false;
+            BlockState chaine = Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, d.getAxis());
+            BlockState tube = Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, d);
+            for (int i = 0; i < chemin.size(); i++) {
+                ajouter(plan, reserves, cle, chemin.get(i), (i % 3 == 1) ? tube : chaine);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Lampadaires (2 barrières d'épicéa + lanterne) au bord des chemins, espacés d'au moins 10 blocs. */
+    private static void lampadaires(ServerLevel level, String cle, BoundingBox bb, List<Pose> plan, Set<BlockPos> reserves) {
+        BlockState barriere = Blocks.SPRUCE_FENCE.defaultBlockState();
+        BlockState lanterne = Blocks.LANTERN.defaultBlockState();
+        List<BlockPos> lampes = new ArrayList<>();
+        for (int x = bb.minX(); x <= bb.maxX() && lampes.size() < 30; x++) {
+            for (int z = bb.minZ(); z <= bb.maxZ() && lampes.size() < 30; z++) {
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                BlockPos c = new BlockPos(x, y, z);
+                BlockState sol = level.getBlockState(c.below());
+                if (!solide(sol) || sol.is(Blocks.DIRT_PATH)) continue;
+                boolean bordDeChemin = false;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    if (level.getBlockState(c.below().relative(d)).is(Blocks.DIRT_PATH)) {
+                        bordDeChemin = true;
+                        break;
+                    }
+                }
+                if (!bordDeChemin) continue;
+                if (!air(level, c) || !air(level, c.above()) || !air(level, c.above(2)) || !air(level, c.above(3))) continue;
+                if (reserves.contains(c) || reserves.contains(c.above()) || reserves.contains(c.above(2))) continue;
+                boolean tropPres = false;
+                for (BlockPos l : lampes) {
+                    if (l.distSqr(c) < 10 * 10) {
+                        tropPres = true;
+                        break;
+                    }
+                }
+                if (tropPres) continue;
+                lampes.add(c);
+                ajouter(plan, reserves, cle, c, barriere);
+                ajouter(plan, reserves, cle, c.above(), barriere);
+                ajouter(plan, reserves, cle, c.above(2), lanterne);
+            }
+        }
     }
 
     private static void ajouter(List<Pose> plan, Set<BlockPos> reserves, String cle, BlockPos pos, BlockState st) {
