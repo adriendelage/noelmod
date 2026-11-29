@@ -157,10 +157,15 @@ public final class PereNoel {
         }
         m.setItemSlot(EquipmentSlot.MAINHAND, Cadeaux.creer(Cadeaux.Type.PERE_NOEL, 0));
         m.addTag(TAG);
-        if (!level.addFreshEntity(m)) return false;
-
+        // À définir AVANT addFreshEntity : l'événement de chargement d'entité appelle nettoyer(),
+        // qui supprimerait sinon ce Père Noël en le prenant pour un fantôme.
         santa = m.getUUID();
         santaLevel = level;
+        if (!level.addFreshEntity(m)) {
+            reset();
+            return false;
+        }
+
         finTick = NoelMod.tick() + NoelMod.config.pereNoelDureeSecondes * 20L;
         servis.clear();
 
