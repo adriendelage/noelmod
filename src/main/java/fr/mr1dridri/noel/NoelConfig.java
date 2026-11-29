@@ -1,0 +1,84 @@
+package fr.mr1dridri.noel;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Configuration éditable dans config/noelmod.json (rechargeable avec /noel reload). */
+public class NoelConfig {
+    /** Active le mod en dehors de décembre (utile pour tester). */
+    public boolean actifToutLeTemps = false;
+    /** Force le jour de décembre utilisé (1-31). 0 = date réelle. */
+    public int jourForce = 0;
+
+    // --- Calendrier de l'Avent ---
+    public boolean avent = true;
+
+    // --- Père Noël ---
+    public boolean pereNoel = true;
+    /** Chance (0-1) que le Père Noël passe chaque nuit. */
+    public double pereNoelChanceParNuit = 1.0;
+    /** Durée de sa visite en secondes. */
+    public int pereNoelDureeSecondes = 180;
+
+    // --- Ambiance ---
+    public boolean flocons = true;
+    public boolean titreConnexion = true;
+    public boolean motdFestif = true;
+    public String motd = "§c❄ §fServeur de Noël §c❄ §a— Calendrier de l'Avent ouvert !";
+    public boolean clochesMinuit = true;
+    public boolean feuxArtificeNoel = true;
+    /** Chance (0-1) qu'un zombie apparaisse avec un bonnet rouge de lutin. */
+    public double chanceZombieLutin = 0.35;
+    /** Chance (0-1) qu'un monstre tué par un joueur lâche un cadeau. */
+    public double chanceCadeauMonstre = 0.03;
+
+    // --- Villages décorés ---
+    /** Décore automatiquement les villages quand un joueur s'en approche. */
+    public boolean villagesDecores = true;
+    public boolean villagesSapin = true;
+    public boolean villagesLanternes = true;
+    public boolean villagesNeige = true;
+
+    // --- Pack de ressources ---
+    /** true quand le pack de Noël est imposé dans server.properties : textures des cadeaux + skin du Père Noël. */
+    public boolean packRessources = false;
+
+    // --- Bataille de boules de neige ---
+    public int batailleDureeMinutesParDefaut = 5;
+    /** Dégâts infligés par une boule de neige pendant la bataille (1.0 = un demi-cœur). */
+    public float batailleDegats = 1.0f;
+    public int batailleRecharge = 16;
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    public static NoelConfig load(Path file) {
+        try {
+            if (Files.exists(file)) {
+                NoelConfig cfg = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), NoelConfig.class);
+                if (cfg != null) {
+                    cfg.save(file); // réécrit avec les éventuelles nouvelles options
+                    return cfg;
+                }
+            }
+        } catch (Exception e) {
+            NoelMod.LOGGER.error("[NoelMod] config illisible, valeurs par défaut utilisées", e);
+        }
+        NoelConfig cfg = new NoelConfig();
+        cfg.save(file);
+        return cfg;
+    }
+
+    public void save(Path file) {
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, GSON.toJson(this), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            NoelMod.LOGGER.error("[NoelMod] impossible d'écrire la config", e);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "noelmod",
+  "version": "1.0.0",
+  "name": "NoelMod",
+  "description": "Mod de Noël 100% côté serveur : calendrier de l'Avent, Père Noël, bataille de boules de neige et ambiance hivernale. Les joueurs n'ont rien à installer.",
+  "authors": ["Mr1Dridri"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.mr1dridri.noel.NoelMod"]
+  },
+  "mixins": ["noelmod.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

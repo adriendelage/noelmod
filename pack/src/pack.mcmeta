@@ -1,0 +1,28 @@
+{
+  "pack": {
+    "description": [
+      "",
+      {
+        "text": "❄ ",
+        "color": "aqua"
+      },
+      {
+        "text": "Pack de Noël",
+        "color": "red",
+        "bold": true
+      },
+      {
+        "text": " — NoelMod",
+        "color": "gray"
+      }
+    ],
+    "min_format": [
+      97,
+      0
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}
