@@ -236,6 +236,129 @@ ecrire_json({"providers": [
     {"type": "bitmap", "file": "noelmod:font/bonnet.png", "ascent": 8, "height": 9, "chars": [""]}]},
     'assets', 'minecraft', 'font', 'default.json')
 
+# ======================================================================== PACK NOËL (inspiré des packs « default style » de Noël, dessins originaux)
+def img(w, h): 
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); return im, im.load()
+_r.seed(1225)
+
+# --- Sucre d'orge à la place de la canne à sucre (bloc non teinté + objet)
+im, d = img(16, 16)
+for cx in (3, 8, 13):
+    for y in range(16):
+        for dx in (-1, 0, 1):
+            x = cx + dx
+            if 0 <= x < 16:
+                rouge = ((y + dx) // 2) % 2 == 0
+                c = (215, 30, 40, 255) if rouge else (250, 250, 250, 255)
+                if dx == 1: c = tuple(int(v * 0.8) for v in c[:3]) + (255,)
+                d[x, y] = c
+im.save(p('assets', 'minecraft', 'textures', 'block', 'sugar_cane.png'))
+ecrire_json({"parent": "minecraft:block/cross", "textures": {"cross": "minecraft:block/sugar_cane"}},
+            'assets', 'minecraft', 'models', 'block', 'sugar_cane.json')
+im, d = img(16, 16)
+crosse = [(10, 1), (11, 1), (12, 2), (13, 3), (13, 4), (12, 5), (9, 2), (8, 3), (8, 4)] + [(8 - k // 3, 5 + k) for k in range(10)]
+for i, (x, y) in enumerate(crosse):
+    for dx in (0, 1):
+        if 0 <= x + dx < 16 and 0 <= y < 16:
+            d[x + dx, y] = (215, 30, 40, 255) if (i // 2) % 2 == 0 else (250, 250, 250, 255)
+im.save(p('assets', 'minecraft', 'textures', 'item', 'sugar_cane.png'))
+
+# --- Bonhomme de neige à la place de la pivoine (plante haute)
+BL = (246, 248, 252, 255); BO = (215, 222, 235, 255); NO = (30, 30, 36, 255); CA = (240, 130, 30, 255); EC = (200, 30, 40, 255)
+def boule(d, cx, cy, r):
+    for y in range(16):
+        for x in range(16):
+            dist = math.hypot(x - cx, y - cy)
+            if dist <= r: d[x, y] = BO if (x - cx) + (y - cy) > r * 0.6 else BL
+im, d = img(16, 16)          # bas : grosse boule + boule du milieu
+boule(d, 7.5, 11, 5.2); boule(d, 7.5, 3.5, 3.8)
+for y in (2, 4, 11): d[7, y] = NO
+im.save(p('assets', 'minecraft', 'textures', 'block', 'peony_bottom.png'))
+im, d = img(16, 16)          # haut : tête, écharpe, chapeau
+boule(d, 7.5, 11.5, 3.6)
+for x in range(4, 12): d[x, 14] = EC
+d[10, 15] = EC
+d[6, 11] = NO; d[9, 11] = NO; d[8, 12] = CA; d[9, 12] = CA
+for x in range(5, 11): d[x, 8] = NO
+for y in range(3, 8):
+    for x in range(6, 10): d[x, y] = NO
+for x in range(6, 10): d[x, 7] = EC
+im.save(p('assets', 'minecraft', 'textures', 'block', 'peony_top.png'))
+im, d = img(16, 16)          # objet : le bonhomme entier
+for y in range(16):
+    for x in range(16):
+        for (cx, cy, r) in ((7.5, 12.5, 3.4), (7.5, 7.5, 2.6), (7.5, 3.8, 2.0)):
+            if math.hypot(x - cx, y - cy) <= r: d[x, y] = BL if x <= cx else BO
+for x in range(5, 11): d[x, 1] = NO
+for x in range(6, 10): d[x, 0] = NO
+d[6, 3] = NO; d[9, 3] = NO; d[8, 4] = CA; d[9, 4] = CA
+for x in range(5, 11): d[x, 6] = EC
+d[7, 8] = NO; d[7, 10] = NO; d[7, 12] = NO
+im.save(p('assets', 'noelmod', 'textures', 'item', 'bonhomme.png'))
+ecrire_json({"parent": "minecraft:item/generated", "textures": {"layer0": "noelmod:item/bonhomme"}},
+            'assets', 'minecraft', 'models', 'item', 'peony.json')
+
+# --- Biscuit : bonhomme en pain d'épices
+im, d = img(16, 16)
+PE = (176, 104, 48, 255); PF = (140, 78, 34, 255); GL = (250, 250, 250, 255)
+forme = ["      ####      ", "     ######     ", "     ######     ", "      ####      ", "  ############  ",
+         " ############## ", "  ############  ", "     ######     ", "     ######     ", "    ########    ",
+         "    ###  ###    ", "   ###    ###   ", "   ###    ###   ", "   ##      ##   ", "                ", "                "]
+for y, l in enumerate(forme):
+    for x, ch in enumerate(l):
+        if ch == '#': d[x, y + 1] = PE if x < 9 else PF
+for (x, y) in [(6, 2), (9, 2), (7, 4), (8, 4), (7, 7), (7, 9), (2, 6), (13, 6), (4, 13), (11, 13)]: d[x, y] = GL
+for (x, y) in [(6, 5), (7, 5), (8, 5)]: d[x, y] = (210, 40, 40, 255)
+im.save(p('assets', 'minecraft', 'textures', 'item', 'cookie.png'))
+
+# --- Creeper en pain d'épices (texture 64×32, glaçage blanc et boutons)
+im, d = img(64, 32)
+def zone(x0, y0, w, h, bord=True):
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            v = _r.randint(-10, 10)
+            d[x, y] = (176 + v, 104 + v // 2, 48, 255)
+            if bord and (y == y0 + h - 1 or (y == y0 and h > 4)): d[x, y] = GL
+for (x0, y0, w, h) in [(8, 0, 8, 8), (16, 0, 8, 8), (0, 8, 8, 8), (8, 8, 8, 8), (16, 8, 8, 8), (24, 8, 8, 8),
+                       (20, 16, 8, 4), (28, 16, 8, 4), (16, 20, 4, 12), (20, 20, 8, 12), (28, 20, 4, 12), (32, 20, 8, 12),
+                       (4, 16, 4, 4), (8, 16, 4, 4), (0, 20, 4, 6), (4, 20, 4, 6), (8, 20, 4, 6), (12, 20, 4, 6)]:
+    zone(x0, y0, w, h)
+VI = (60, 30, 15, 255)
+for (x, y) in [(9, 11), (10, 11), (13, 11), (14, 11), (9, 12), (10, 12), (13, 12), (14, 12),
+               (11, 13), (12, 13), (10, 14), (11, 14), (12, 14), (13, 14), (10, 15), (13, 15)]: d[x, y] = VI  # visage
+for (x, y) in [(8, 10), (11, 10), (12, 10), (15, 10)]: d[x, y] = GL                                   # sourcils en glaçage
+for y in (22, 25, 28): d[23, y] = (210, 40, 40, 255); d[24, y] = (210, 40, 40, 255)                       # boutons
+for x in range(20, 28): d[x, 30] = GL
+im.save(p('assets', 'minecraft', 'textures', 'entity', 'creeper', 'creeper.png'))
+
+# --- Sélection de la barre d'objets en sucre d'orge (24×23)
+im, d = img(24, 23)
+for y in range(23):
+    for x in range(24):
+        if x < 2 or x > 21 or y < 2 or y > 20:
+            d[x, y] = (215, 30, 40, 255) if ((x + y) // 2) % 2 == 0 else (250, 250, 250, 255)
+im.save(p('assets', 'minecraft', 'textures', 'gui', 'sprites', 'hud', 'hotbar_selection.png'))
+
+# --- Guirlandes lumineuses sur les sapins (épicéas) : points colorés + neige
+im, d = img(16, 16)
+couleurs = [(255, 60, 60, 255), (255, 210, 60, 255), (80, 170, 255, 255), (90, 230, 110, 255), (255, 120, 220, 255)]
+for k in range(9):
+    x, y = _r.randrange(1, 15), _r.randrange(1, 15)
+    c = couleurs[k % len(couleurs)]
+    d[x, y] = c
+    halo = tuple(int(v * 0.75) for v in c[:3]) + (150,)
+    for (a, b) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if 0 <= x + a < 16 and 0 <= y + b < 16 and d[x + a, y + b][3] == 0: d[x + a, y + b] = halo
+im.save(p('assets', 'noelmod', 'textures', 'block', 'guirlande.png'))
+lumieres = {"from": [-0.04, -0.04, -0.04], "to": [16.04, 16.04, 16.04], "faces": {
+    f: {"uv": [0, 0, 16, 16], "texture": "#lumieres", "cullface": f} for f in ("up", "north", "south", "west", "east")}}
+ecrire_json({"parent": "block/block",
+             "textures": {"particle": "#all", "all": "minecraft:block/spruce_leaves",
+                          "neige_dessus": "noelmod:block/neige_feuilles", "neige_cote": "noelmod:block/neige_feuilles_cote",
+                          "lumieres": "noelmod:block/guirlande"},
+             "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}, neige, lumieres]},
+            'assets', 'minecraft', 'models', 'block', 'spruce_leaves.json')
+
 zp=str(pathlib.Path(__file__).parent/'noel-pack.zip')
 with zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED) as z:
     for root,_,files in os.walk(OUT):

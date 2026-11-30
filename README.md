@@ -36,7 +36,7 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 `/noel grinch`, `/noel tempete [min|stop]`, `/noel neige retirer`, `/noel chasse start|stop`, `/noel reveillon`, `/noel rennes`, `/noel lutin`, `/noel bonhomme`, `/noel concours ouvrir|fermer`, `/noel chaussette`, `/noel chocolat`, `/course depart|arrivee|reset`.
 
 ## Surcouche graphique
-- **Pack hiver** (imposé par le serveur) : herbe enneigée partout, feuilles saupoudrées de neige, lune de Noël avec le traîneau, icônes en pixel art dans le chat (❄ 🎁 🎄 🎅).
+- **Pack hiver** (imposé par le serveur) : herbe enneigée partout, feuilles saupoudrées de neige, guirlandes lumineuses sur les épicéas, cannes à sucre en sucres d'orge, pivoines en bonshommes de neige, biscuits en bonshommes de pain d'épices, creepers en pain d'épices, sélection de la barre d'objets en sucre d'orge, lune de Noël avec le traîneau, icônes en pixel art dans le chat (❄ 🎁 🎄 🎅).
 - **Décorations flottantes** : enseigne lumineuse et étoile au-dessus du chalet, étoile géante au sommet du palais, `/noel etoile` pour en poser une, `/noel deco retirer`.
 - **Zone enneigée** : `/noel neigezone [rayon]` passe la zone en taïga enneigée (vraie neige, ciel froid), biomes d'origine sauvegardés ; `/noel neigezone retirer`.
 - **Shaders internes (test, local)** : `pack/noel-shaders-test.zip` (non versionné), à mettre dans `.minecraft/resourcepacks` : étalonnage froid + neige qui scintille + ciel d'hiver.
