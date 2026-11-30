@@ -8,13 +8,25 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Cadeaux** : clic droit pour les ouvrir. Les monstres tués en lâchent parfois.
 - **Villages décorés** : quand un joueur approche d'un village (existant ou nouveau) : grand sapin illuminé près de la cloche avec cadeaux et bougies, lumières sous les débords de toit, guirlandes (chaîne + tubes lumineux) tendues entre les maisons au-dessus des rues, lampadaires le long des chemins, lanternes aux portes, neige autour des maisons. Tout est journalisé (`world/noelmod_villages/`) et retirable.
 - **Traîneaux du Père Noël** : éparpillés dans le monde (≈ 1 chunk sur 200, terrain plat, y compris les zones déjà explorées), avec un coffre de cadeaux à piller et des paquets tombés autour. Un joueur proche entend des grelots.
+- **Grinch** : certaines nuits, il vole des cadeaux et s'enfuit (il brille) ; l'attraper rend 3 à 5 cadeaux.
+- **Réveillon** : le 24 décembre à 23:59:50 (heure réelle), compte à rebours, puis feu d'artifice géant au spawn, Vive le vent et 3 cadeaux pour chaque joueur (aussi à la connexion le 25).
+- **Tempête de neige** : rafales de flocons, vent, neige qui s'accumule (`/noel neige retirer`), +3 XP toutes les 30 s pour ceux qui restent dehors.
+- **Chasse aux cadeaux** : chaque jour à 18h, un cadeau (laine rouge + bougie) est caché à 150-500 blocs du spawn ; `/chasse` = chaud/froid ; le premier qui le touche gagne.
+- **Rennes** : troupeaux de chevaux nommés (Tornade, Comète, Éclair...) et **Rudolph** au nez rouge lumineux.
+- **Lutin marchand** : vend biscuits, fusées, chocolat chaud, sapins, chaussettes, tenue de Père Noël et cadeaux contre des émeraudes.
+- **Bonshommes de neige vivants** : ils bombardent gentiment les joueurs de boules de neige.
+- **Course de traîneaux** : `/course depart` et `/course arrivee` (op) ; en bateau, `/course go`, chrono + classement (`/course`).
+- **Concours de sapins** : `/sapin inscrire`, `/noel concours ouvrir`, `/sapin visiter <joueur>`, `/vote <joueur>`, `/noel concours fermer` → podium récompensé.
+- **Chocolat chaud** : lait + fèves de cacao + sucre + bol → régénération + résistance.
+- **Chaussette de Noël** (case 1 de l'Avent ou chez le lutin) : accroche-la, clic droit le 25 décembre = cadeaux.
 - **Ambiance** : flocons, titre de bienvenue + compte à rebours, MOTD, cloches à minuit, zombies lutins, feux d'artifice les 24-25.
 - **Bataille de boules de neige** : `/bataille start [min]`, barre de boss, recharge auto, podium récompensé.
 
 ## Commandes admin (op 2)
 `/noel perenoel`, `/noel renvoyer`, `/noel cadeau [joueurs]`, `/noel jingle`, `/noel reload`,
 `/noel villages` (état), `/noel villages decorer` (force autour de toi), `/noel villages retirer` (enlève toute la déco et coupe la décoration auto), `/noel villages activer`,
-`/noel traineaux` (état), `/noel traineaux ici` (en pose un près de toi), `/noel traineaux retirer`, `/noel traineaux activer`.
+`/noel traineaux` (état), `/noel traineaux ici` (en pose un près de toi), `/noel traineaux retirer`, `/noel traineaux activer`,
+`/noel grinch`, `/noel tempete [min|stop]`, `/noel neige retirer`, `/noel chasse start|stop`, `/noel reveillon`, `/noel rennes`, `/noel lutin`, `/noel bonhomme`, `/noel concours ouvrir|fermer`, `/noel chaussette`, `/noel chocolat`, `/course depart|arrivee|reset`.
 
 ## Pack de ressources (`pack/`)
 Textures des 4 cadeaux (rouge Avent, or Père Noël, vert monstres, bleu bataille) et skin du Père Noël.

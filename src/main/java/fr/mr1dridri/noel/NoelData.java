@@ -17,6 +17,27 @@ public class NoelData {
 
     /** année -> uuid joueur -> jours ouverts */
     private Map<String, Map<String, TreeSet<Integer>>> avent = new HashMap<>();
+    // --- Chasse aux cadeaux ---
+    public String chasseDate;
+    public int[] chassePos;
+    public boolean chasseActive;
+    public String chasseGagnant;
+    // --- Course de traîneaux ---
+    public int[] courseDepart, courseArrivee;
+    public Map<String, Long> courseRecords = new HashMap<>();
+    // --- Concours de sapins ---
+    public boolean concoursOuvert;
+    public Map<String, int[]> sapins = new HashMap<>();
+    public Map<String, String> votes = new HashMap<>();
+    // --- Chaussettes ---
+    public Map<String, int[]> chaussettes = new HashMap<>();
+    public Map<String, TreeSet<String>> chaussettesOuvertes = new HashMap<>();
+    // --- Réveillon ---
+    public Map<String, TreeSet<String>> reveillonServis = new HashMap<>();
+    public Map<String, Boolean> reveillonDeclenche = new HashMap<>();
+    /** uuid -> pseudo (pour les classements) */
+    public Map<String, String> noms = new HashMap<>();
+
     private transient Path file;
 
     public static NoelData load(Path file) {
@@ -30,6 +51,14 @@ public class NoelData {
         }
         if (d == null) d = new NoelData();
         if (d.avent == null) d.avent = new HashMap<>();
+        if (d.courseRecords == null) d.courseRecords = new HashMap<>();
+        if (d.sapins == null) d.sapins = new HashMap<>();
+        if (d.votes == null) d.votes = new HashMap<>();
+        if (d.chaussettes == null) d.chaussettes = new HashMap<>();
+        if (d.chaussettesOuvertes == null) d.chaussettesOuvertes = new HashMap<>();
+        if (d.reveillonServis == null) d.reveillonServis = new HashMap<>();
+        if (d.reveillonDeclenche == null) d.reveillonDeclenche = new HashMap<>();
+        if (d.noms == null) d.noms = new HashMap<>();
         d.file = file;
         return d;
     }

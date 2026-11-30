@@ -53,6 +53,41 @@ public class NoelConfig {
     /** En moyenne 1 traîneau pour N chunks (200 ≈ un tous les 225 blocs, moins en terrain accidenté). */
     public int traineauxRarete = 200;
 
+    // --- Grinch ---
+    public boolean grinch = true;
+    public double grinchChanceParNuit = 0.35;
+    public int grinchDureeSecondes = 150;
+
+    // --- Réveillon (24 décembre minuit, heure réelle du serveur) ---
+    public boolean reveillon = true;
+
+    // --- Tempête de neige ---
+    public boolean tempete = true;
+    /** Chance qu'une tempête se lève, testée toutes les 5 minutes. */
+    public double tempeteChance = 0.06;
+    public int tempeteDureeMinutes = 5;
+
+    // --- Chasse aux cadeaux (une par jour) ---
+    public boolean chasse = true;
+    /** Heure réelle à partir de laquelle la chasse du jour démarre (si un joueur est connecté). */
+    public int chasseHeure = 18;
+    public int chasseDistanceMin = 150;
+    public int chasseDistanceMax = 500;
+
+    // --- Rennes ---
+    public boolean rennes = true;
+    public int rennesMax = 16;
+
+    // --- Lutins marchands ---
+    public boolean lutins = true;
+    /** Chance (toutes les minutes) qu'un lutin arrive près d'un joueur s'il n'y en a pas déjà un. */
+    public double lutinChance = 0.04;
+    public int lutinDureeMinutes = 15;
+
+    // --- Bonshommes de neige vivants ---
+    public boolean bonshommes = true;
+    public int bonshommesMax = 10;
+
     // --- Pack de ressources ---
     /** true quand le pack de Noël est imposé dans server.properties : textures des cadeaux + skin du Père Noël. */
     public boolean packRessources = false;

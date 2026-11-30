@@ -68,7 +68,7 @@ public final class Avent {
     public static List<ItemStack> recompense(int jour, RandomSource rnd) {
         List<ItemStack> out = new ArrayList<>();
         switch (jour) {
-            case 1 -> { out.add(new ItemStack(Items.COOKIE, 16)); out.add(new ItemStack(Items.SNOWBALL, 16)); }
+            case 1 -> { out.add(new ItemStack(Items.COOKIE, 16)); out.add(new ItemStack(Items.SNOWBALL, 16)); out.add(Objets.chaussette()); }
             case 2 -> { out.add(new ItemStack(Items.LANTERN, 8)); }
             case 3 -> { out.add(new ItemStack(Items.IRON_INGOT, 12)); }
             case 4 -> { out.add(new ItemStack(Items.SPRUCE_SAPLING, 8)); out.add(new ItemStack(Items.SNOW_BLOCK, 32)); }
@@ -83,7 +83,7 @@ public final class Avent {
             case 13 -> { out.add(new ItemStack(Items.GOLDEN_CARROT, 16)); }
             case 14 -> { out.add(new ItemStack(Items.SADDLE, 1)); }
             case 15 -> { out.add(new ItemStack(Items.DIAMOND, 3)); }
-            case 16 -> { out.add(new ItemStack(Items.CAKE, 1)); out.add(new ItemStack(Items.MILK_BUCKET, 1)); }
+            case 16 -> { out.add(new ItemStack(Items.CAKE, 1)); out.add(Objets.chocolatChaud(NoelMod.server.registryAccess(), 4)); }
             case 17 -> { out.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 32)); }
             case 18 -> { out.add(new ItemStack(Items.GOLDEN_APPLE, 3)); }
             case 19 -> { out.add(new ItemStack(Items.EMERALD, 16)); }

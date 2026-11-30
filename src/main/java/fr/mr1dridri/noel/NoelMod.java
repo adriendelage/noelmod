@@ -84,6 +84,7 @@ public class NoelMod implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             PereNoel.partir(s, false);
+            Grinch.fuite(s, false);
             Bataille.arreter(s, false);
             Villages.aLArret();
             if (data != null) data.save();
@@ -115,6 +116,14 @@ public class NoelMod implements ModInitializer {
             Bataille.tick(s);
             Villages.tick(s);
             Traineaux.tick(s);
+            Grinch.tick(s);
+            Reveillon.tick(s);
+            Tempete.tick(s);
+            Chasse.tick(s);
+            Rennes.tick(s);
+            Lutins.tick(s);
+            Bonshommes.tick(s);
+            Course.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -122,6 +131,8 @@ public class NoelMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> {
             ServerPlayer p = handler.getPlayer();
             Ambiance.connexion(p);
+            Reveillon.connexion(p);
+            if (data != null) data.noms.put(p.getUUID().toString(), p.getPlainTextName());
             Bataille.connexion(p);
         });
 
@@ -144,6 +155,12 @@ public class NoelMod implements ModInitializer {
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
+        });
+
+        // Chaussettes de Noël (accrocher / ouvrir).
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || !(player instanceof ServerPlayer sp) || data == null) return InteractionResult.PASS;
+            return Chaussettes.utiliserBloc(sp, hand, hit);
         });
 
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);

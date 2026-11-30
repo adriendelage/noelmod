@@ -118,6 +118,10 @@ public final class Ambiance {
     /** Lutins zombies : bonnet rouge sur certains zombies. Nettoyage des Pères Noël fantômes. */
     public static void entiteChargee(Entity e, ServerLevel level) {
         PereNoel.nettoyer(e);
+        Grinch.nettoyer(e);
+        Rennes.charge(e);
+        Lutins.charge(e);
+        Bonshommes.charge(e);
         if (e.getType() != EntityTypes.ZOMBIE || !(e instanceof Mob mob)) return;
         if (e.entityTags().contains(TAG_VU)) return;
         e.addTag(TAG_VU);
@@ -131,6 +135,7 @@ public final class Ambiance {
 
     /** Petite chance qu'un monstre tué lâche un cadeau. */
     public static void mort(LivingEntity e, DamageSource source) {
+        Grinch.mort(e, source);
         if (!NoelMod.saisonActive()) return;
         if (!(e instanceof Enemy) || !(source.getEntity() instanceof ServerPlayer tueur)) return;
         if (!(e.level() instanceof ServerLevel lvl)) return;

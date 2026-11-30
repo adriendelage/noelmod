@@ -2,6 +2,7 @@ package fr.mr1dridri.noel;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -13,6 +14,9 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class Commandes {
     private Commandes() {}
+
+    private static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SAPINS =
+            (c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Concours.nomsInscrits(), b);
 
     private static final java.util.function.Predicate<CommandSourceStack> OP = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
 
@@ -37,6 +41,29 @@ public final class Commandes {
                     Bataille.arreter(c.getSource().getServer(), true);
                     return 1;
                 })));
+
+        d.register(literal("chasse").executes(c -> { Chasse.indice(c.getSource().getPlayerOrException()); return 1; }));
+
+        d.register(literal("course")
+                .executes(c -> { Course.classement(c.getSource().getPlayerOrException()); return 1; })
+                .then(literal("go").executes(c -> { Course.go(c.getSource().getPlayerOrException()); return 1; }))
+                .then(literal("depart").requires(OP).executes(c -> { Course.definir(c.getSource().getPlayerOrException(), false); return 1; }))
+                .then(literal("arrivee").requires(OP).executes(c -> { Course.definir(c.getSource().getPlayerOrException(), true); return 1; }))
+                .then(literal("reset").requires(OP).executes(c -> {
+                    NoelMod.data.courseRecords.clear();
+                    NoelMod.data.save();
+                    c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eClassement de la course remis à zéro."), true);
+                    return 1;
+                })));
+
+        d.register(literal("sapin")
+                .executes(c -> { Concours.liste(c.getSource().getPlayerOrException()); return 1; })
+                .then(literal("inscrire").executes(c -> { Concours.inscrire(c.getSource().getPlayerOrException()); return 1; }))
+                .then(literal("visiter").then(argument("joueur", StringArgumentType.word()).suggests(SAPINS)
+                        .executes(c -> { Concours.visiter(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "joueur")); return 1; }))));
+
+        d.register(literal("vote").then(argument("joueur", StringArgumentType.word()).suggests(SAPINS)
+                .executes(c -> { Concours.voter(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "joueur")); return 1; })));
 
         d.register(literal("noel")
                 .executes(c -> { aide(c.getSource()); return 1; })
@@ -104,6 +131,63 @@ public final class Commandes {
                             c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aApparition des traîneaux réactivée."), true);
                             return 1;
                         })))
+                .then(literal("grinch").requires(OP).executes(c -> {
+                    var src = c.getSource();
+                    if (!Grinch.apparaitre(src.getServer(), src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), src.getTextName())) {
+                        c.getSource().sendFailure(Fx.txt("Le Grinch est déjà là (ou n'a pas pu apparaître)."));
+                        return 0;
+                    }
+                    return 1;
+                }))
+                .then(literal("tempete").requires(OP)
+                        .executes(c -> { Tempete.demarrer(c.getSource().getServer(), NoelMod.config.tempeteDureeMinutes); return 1; })
+                        .then(argument("minutes", IntegerArgumentType.integer(1, 60))
+                                .executes(c -> { Tempete.demarrer(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "minutes")); return 1; }))
+                        .then(literal("stop").executes(c -> { Tempete.arreter(c.getSource().getServer()); return 1; })))
+                .then(literal("neige").requires(OP).then(literal("retirer").executes(c -> {
+                    int n = Tempete.retirerNeige(c.getSource().getServer().overworld());
+                    c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§e" + n + " couches de neige de tempête retirées."), true);
+                    return 1;
+                })))
+                .then(literal("chasse").requires(OP)
+                        .then(literal("start").executes(c -> {
+                            if (!Chasse.demarrer(c.getSource().getServer())) { c.getSource().sendFailure(Fx.txt("Aucun emplacement trouvé, réessaie.")); return 0; }
+                            return 1;
+                        }))
+                        .then(literal("stop").executes(c -> {
+                            Chasse.arreter(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eChasse arrêtée, cadeau retiré."), true);
+                            return 1;
+                        })))
+                .then(literal("reveillon").requires(OP).executes(c -> { Reveillon.declencher(c.getSource().getServer()); return 1; }))
+                .then(literal("rennes").requires(OP).executes(c -> {
+                    var src = c.getSource();
+                    int n = Rennes.troupeau(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), true);
+                    if (n == 0) { src.sendFailure(Fx.txt("Pas de place pour un troupeau ici.")); return 0; }
+                    src.sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§6🦌 " + n + " rennes sont arrivés !"), true);
+                    return n;
+                }))
+                .then(literal("lutin").requires(OP).executes(c -> {
+                    var src = c.getSource();
+                    if (!Lutins.arriver(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), src.getTextName())) { c.getSource().sendFailure(Fx.txt("Pas de place pour le lutin ici.")); return 0; }
+                    return 1;
+                }))
+                .then(literal("bonhomme").requires(OP).executes(c -> {
+                    var src = c.getSource();
+                    if (!Bonshommes.apparaitre(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), 3, 8)) {
+                        src.sendFailure(Fx.txt("Impossible ici (trop chaud ou pas de sol)."));
+                        return 0;
+                    }
+                    return 1;
+                }))
+                .then(literal("concours").requires(OP)
+                        .then(literal("ouvrir").executes(c -> { Concours.ouvrir(c.getSource().getServer()); return 1; }))
+                        .then(literal("fermer").executes(c -> { Concours.fermer(c.getSource().getServer()); return 1; })))
+                .then(literal("chaussette").requires(OP).executes(c -> { Cadeaux.donner(c.getSource().getPlayerOrException(), Objets.chaussette()); return 1; }))
+                .then(literal("chocolat").requires(OP).executes(c -> {
+                    Cadeaux.donner(c.getSource().getPlayerOrException(), Objets.chocolatChaud(c.getSource().registryAccess(), 4));
+                    return 1;
+                }))
                 .then(literal("jingle").requires(OP).executes(c -> { Fx.jingleBells(c.getSource().getServer()); return 1; }))
                 .then(literal("reload").requires(OP).executes(c -> {
                     NoelMod.rechargerConfig();
@@ -135,10 +219,18 @@ public final class Commandes {
         sb.append("§e/avent calendrier §7— ton calendrier (cases ouvertes / ratées)\n");
         sb.append("§e/bataille §7— scores de la bataille de boules de neige en cours\n");
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
+        sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");
+        sb.append("§e/course §7— course de traîneaux (bateau) : §e/course go\n");
+        sb.append("§e/sapin §7— concours du plus beau sapin, §e/vote <joueur>\n");
+        sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits... et le §2Grinch §7aussi !\n");
+        sb.append("§7🧦 Accroche ta chaussette, ☕ crafte du chocolat chaud (lait + cacao + sucre + bol).\n");
         sb.append("§7🎁 Les cadeaux s'ouvrent d'un clic droit. Certains monstres en volent...");
         if (OP.test(src)) {
             sb.append("\n§6Admin : §e/bataille start [min]§7, §e/bataille stop§7, §e/noel perenoel§7, §e/noel renvoyer§7, ")
-              .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel reload");
+              .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel grinch§7, §e/noel tempete [min|stop]§7, ")
+              .append("§e/noel neige retirer§7, §e/noel chasse start|stop§7, §e/noel reveillon§7, §e/noel rennes§7, §e/noel lutin§7, ")
+              .append("§e/noel bonhomme§7, §e/noel concours ouvrir|fermer§7, §e/noel chaussette§7, §e/noel chocolat§7, ")
+              .append("§e/course depart|arrivee|reset§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }
