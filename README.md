@@ -39,7 +39,7 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Pack hiver** (imposé par le serveur) : herbe enneigée partout, feuilles saupoudrées de neige, guirlandes lumineuses sur les épicéas, cannes à sucre en sucres d'orge, pivoines en bonshommes de neige, biscuits en bonshommes de pain d'épices, creepers en pain d'épices, sélection de la barre d'objets en sucre d'orge, lune de Noël avec le traîneau, icônes en pixel art dans le chat (❄ 🎁 🎄 🎅).
 - **Décorations flottantes** : enseigne lumineuse et étoile au-dessus du chalet, étoile géante au sommet du palais, `/noel etoile` pour en poser une, `/noel deco retirer`.
 - **Zone enneigée** : `/noel neigezone [rayon]` passe la zone en taïga enneigée (vraie neige, ciel froid), biomes d'origine sauvegardés ; `/noel neigezone retirer`.
-- **Shaders internes (test, local)** : `pack/noel-shaders-test.zip` (non versionné), à mettre dans `.minecraft/resourcepacks` : étalonnage froid + neige qui scintille + ciel d'hiver.
+- **Shaders internes** (dans le pack du serveur, sources dans `pack/shaders/`, modifiés à partir des shaders vanilla 26.3) : torches orangées et nuits bleutées, étalonnage filmique d'hiver, perspective atmosphérique, vignettage, vent dans le feuillage, vagues et reflets de l'eau, neige qui scintille, étoiles scintillantes, aurores boréales, nébuleuse et étoiles filantes. Idées inspirées de Fantasy Shaders Unbound (code entièrement réécrit). Sans effet pour les joueurs sous Sodium/Iris (leur propre rendu prend le relais).
 
 ## Pack de ressources (`pack/`)
 Textures des 4 cadeaux (rouge Avent, or Père Noël, vert monstres, bleu bataille) et skin du Père Noël.

@@ -359,6 +359,12 @@ ecrire_json({"parent": "block/block",
              "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}, neige, lumieres]},
             'assets', 'minecraft', 'models', 'block', 'spruce_leaves.json')
 
+# ======================================================================== SHADERS INTERNES (rendu réaliste)
+import shutil, os.path
+_dossier_shaders = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'shaders')
+if os.path.isdir(_dossier_shaders):
+    shutil.copytree(_dossier_shaders, OUT, dirs_exist_ok=True)
+
 zp=str(pathlib.Path(__file__).parent/'noel-pack.zip')
 with zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED) as z:
     for root,_,files in os.walk(OUT):
