@@ -119,6 +119,123 @@ ic.save(p('pack.png'))
 
 json.dump({"pack":{"description":["",{"text":"❄ ","color":"aqua"},{"text":"Pack de Noël","color":"red","bold":True},{"text":" — NoelMod","color":"gray"}],"min_format":[97,0],"max_format":[97,1]}},open(p('pack.mcmeta'),'w',encoding='utf-8'),indent=2,ensure_ascii=False)
 
+
+# ======================================================================== PACK HIVER
+import math, random as _r
+
+def ecrire_json(obj, *chemin):
+    json.dump(obj, open(p(*chemin), 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+
+# --- Herbe enneigée partout (références aux textures vanilla : neige + côté enneigé + terre)
+ecrire_json({"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "bottom": "minecraft:block/dirt", "particle": "minecraft:block/snow",
+    "side": "minecraft:block/grass_block_snow", "top": "minecraft:block/snow"}},
+    'assets', 'noelmod', 'models', 'block', 'herbe_enneigee.json')
+ecrire_json({"variants": {
+    "snowy=false": [{"model": "noelmod:block/herbe_enneigee", "y": a} if a else {"model": "noelmod:block/herbe_enneigee"} for a in (0, 90, 180, 270)],
+    "snowy=true": {"model": "minecraft:block/grass_block_snow"}}},
+    'assets', 'minecraft', 'blockstates', 'grass_block.json')
+
+# --- Feuilles saupoudrées de neige : textures de surcouche
+_r.seed(26)
+dessus = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); dd = dessus.load()
+for y in range(16):
+    for x in range(16):
+        n = _r.random()
+        if n < 0.62:
+            v = 240 + _r.randint(0, 15)
+            dd[x, y] = (v, v, min(255, v + 4), 255)
+        elif n < 0.70:
+            dd[x, y] = (215, 225, 240, 255)
+dessus.save(p('assets', 'noelmod', 'textures', 'block', 'neige_feuilles.png'))
+cote = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); dc = cote.load()
+for x in range(16):
+    h = 2 + (_r.random() < 0.5) + (_r.random() < 0.3)
+    for y in range(h):
+        v = 245 - y * 8
+        dc[x, y] = (v, v, min(255, v + 6), 255)
+    if _r.random() < 0.25:
+        dc[x, h] = (230, 235, 245, 255)
+cote.save(p('assets', 'noelmod', 'textures', 'block', 'neige_feuilles_cote.png'))
+
+faces = {}
+for f in ("down", "up", "north", "south", "west", "east"):
+    faces[f] = {"uv": [0, 0, 16, 16], "texture": "#all", "tintindex": 0, "cullface": f}
+neige = {"from": [-0.02, -0.02, -0.02], "to": [16.02, 16.02, 16.02], "faces": {
+    "up": {"uv": [0, 0, 16, 16], "texture": "#neige_dessus", "cullface": "up"},
+    **{f: {"uv": [0, 0, 16, 16], "texture": "#neige_cote", "cullface": f} for f in ("north", "south", "west", "east")}}}
+ecrire_json({"parent": "block/block",
+             "textures": {"particle": "#all", "neige_dessus": "noelmod:block/neige_feuilles", "neige_cote": "noelmod:block/neige_feuilles_cote"},
+             "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}, neige]},
+            'assets', 'minecraft', 'models', 'block', 'leaves.json')
+
+# --- Lune de Noël : pleine lune avec le traîneau et les rennes en ombre chinoise
+def lune():
+    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0)); d = im.load()
+    cx, cy, r = 15.5, 15.5, 13
+    for y in range(32):
+        for x in range(32):
+            dist = math.hypot(x - cx, y - cy)
+            if dist <= r:
+                v = 236 - int(dist * 1.6)
+                d[x, y] = (v, v, min(255, v + 12), 255)
+    for (x, y) in [(10, 9), (11, 9), (18, 20), (19, 21), (21, 11)]:
+        d[x, y] = (200, 200, 214, 255)  # cratères
+    S = (25, 30, 48, 255)
+    # traîneau
+    for x in range(14, 22): d[x, 19] = S
+    for x in range(15, 21): d[x, 18] = S
+    for y in range(15, 18): d[15, y] = S
+    d[16, 16] = S; d[16, 17] = S; d[17, 17] = S
+    d[13, 18] = S; d[22, 18] = S  # patins recourbés
+    # rennes (3)
+    for i, bx in enumerate((3, 7, 11)):
+        by = 14 - i
+        for x in range(bx, bx + 3): d[x, by] = S
+        d[bx, by + 1] = S; d[bx + 2, by + 1] = S
+        d[bx + 3, by - 1] = S; d[bx + 3, by - 2] = S; d[bx + 4, by - 3] = S
+    for x in range(6, 14): d[x, 14 - (x - 6) // 4 + 1] = (25, 30, 48, 160)  # rênes
+    return im
+for nom in ("full_moon", "waning_gibbous", "third_quarter", "waning_crescent", "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous"):
+    lune().save(p('assets', 'minecraft', 'textures', 'environment', 'celestial', 'moon', nom + '.png'))
+
+# --- Icônes en pixel art pour le chat (police) : ❄ 🎁 🎄 🎅 -> ..
+def icone(dessin):
+    im = Image.new('RGBA', (9, 9), (0, 0, 0, 0)); d = im.load()
+    for (x, y), c in dessin.items(): d[x, y] = c
+    return im
+B = (230, 245, 255, 255); C = (140, 200, 255, 255)
+flocon = {}
+for i in range(9):
+    flocon[(4, i)] = B; flocon[(i, 4)] = B
+for i in range(1, 8):
+    flocon[(i, i)] = C; flocon[(i, 8 - i)] = C
+flocon[(4, 4)] = (255, 255, 255, 255)
+cadeau = {}
+for y in range(3, 9):
+    for x in range(1, 8): cadeau[(x, y)] = (214, 40, 40, 255) if y > 3 else (235, 70, 70, 255)
+for y in range(3, 9): cadeau[(4, y)] = (255, 214, 64, 255)
+for x in range(1, 8): cadeau[(x, 5)] = (255, 214, 64, 255)
+for (x, y) in [(2, 1), (3, 2), (5, 2), (6, 1), (2, 2), (6, 2), (4, 2)]: cadeau[(x, y)] = (255, 214, 64, 255)
+sapin = {}
+for y, (a, b) in enumerate([(4, 4), (3, 5), (3, 5), (2, 6), (1, 7), (2, 6), (0, 8)]):
+    for x in range(a, b + 1): sapin[(x, y + 1)] = (40, 130, 60, 255)
+sapin[(4, 0)] = (255, 214, 64, 255); sapin[(4, 8)] = (110, 70, 40, 255)
+for (x, y) in [(3, 3), (5, 5), (2, 6), (6, 7)]: sapin[(x, y)] = (220, 40, 40, 255)
+bonnet = {}
+for y, (a, b) in enumerate([(5, 6), (4, 6), (3, 6), (2, 6), (2, 6), (1, 7)]):
+    for x in range(a, b + 1): bonnet[(x, y + 1)] = (210, 30, 40, 255)
+for x in range(0, 9): bonnet[(x, 7)] = (245, 245, 245, 255); bonnet[(x, 8)] = (225, 225, 230, 255)
+bonnet[(7, 0)] = (255, 255, 255, 255); bonnet[(8, 1)] = (255, 255, 255, 255); bonnet[(7, 1)] = (240, 240, 240, 255)
+for nom, ic in (("flocon", flocon), ("cadeau", cadeau), ("sapin", sapin), ("bonnet", bonnet)):
+    icone(ic).save(p('assets', 'noelmod', 'textures', 'font', nom + '.png'))
+ecrire_json({"providers": [
+    {"type": "bitmap", "file": "noelmod:font/flocon.png", "ascent": 8, "height": 9, "chars": [""]},
+    {"type": "bitmap", "file": "noelmod:font/cadeau.png", "ascent": 8, "height": 9, "chars": [""]},
+    {"type": "bitmap", "file": "noelmod:font/sapin.png", "ascent": 8, "height": 9, "chars": [""]},
+    {"type": "bitmap", "file": "noelmod:font/bonnet.png", "ascent": 8, "height": 9, "chars": [""]}]},
+    'assets', 'minecraft', 'font', 'default.json')
+
 zp=str(pathlib.Path(__file__).parent/'noel-pack.zip')
 with zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED) as z:
     for root,_,files in os.walk(OUT):

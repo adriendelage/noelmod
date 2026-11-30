@@ -159,6 +159,25 @@ public final class Commandes {
                             c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eLe palais de glace fond..."), true);
                             return 1;
                         })))
+                .then(literal("neigezone").requires(OP)
+                        .executes(c -> zoneNeige(c, 64))
+                        .then(argument("rayon", IntegerArgumentType.integer(16, 256)).executes(c -> zoneNeige(c, IntegerArgumentType.getInteger(c, "rayon"))))
+                        .then(literal("retirer").executes(c -> {
+                            String err = Deco.retirerZoneNeige(c.getSource().getServer());
+                            if (err != null) { c.getSource().sendFailure(Fx.txt(err)); return 0; }
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eLes biomes d'origine reviennent..."), true);
+                            return 1;
+                        })))
+                .then(literal("etoile").requires(OP).executes(c -> {
+                    var pos = c.getSource().getPosition();
+                    Deco.etoile(c.getSource().getServer(), pos.x, pos.y + 4, pos.z, 2f, "noelmod_deco_libre");
+                    return 1;
+                }))
+                .then(literal("deco").requires(OP).then(literal("retirer").executes(c -> {
+                    Deco.retirer(c.getSource().getServer(), "noelmod_deco_libre");
+                    c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eDécorations libres retirées."), true);
+                    return 1;
+                })))
                 .then(literal("krampus").requires(OP).executes(c -> {
                     var src = c.getSource();
                     var pos = Outils.solAutour(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), 10, 16, src.getLevel().getRandom());
@@ -246,6 +265,14 @@ public final class Commandes {
                 })));
     }
 
+    private static int zoneNeige(CommandContext<CommandSourceStack> c, int rayon) {
+        var src = c.getSource();
+        String err = Deco.zoneNeige(src.getServer().overworld(), net.minecraft.core.BlockPos.containing(src.getPosition()), rayon);
+        if (err != null) { src.sendFailure(Fx.txt(err)); return 0; }
+        src.sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§bLa zone (rayon " + rayon + ") se couvre de neige ! §7Biomes d'origine enregistrés."), true);
+        return 1;
+    }
+
     private static int demarrerBataille(CommandContext<CommandSourceStack> c, int minutes) {
         if (!Bataille.demarrer(c.getSource().getServer(), minutes)) {
             c.getSource().sendFailure(Fx.txt("Une bataille est déjà en cours (/bataille stop)."));
@@ -281,7 +308,7 @@ public final class Commandes {
               .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel grinch§7, §e/noel tempete [min|stop]§7, ")
               .append("§e/noel neige retirer§7, §e/noel chasse start|stop§7, §e/noel reveillon§7, §e/noel rennes§7, §e/noel lutin§7, ")
               .append("§e/noel bonhomme§7, §e/noel concours ouvrir|fermer§7, §e/noel chaussette§7, §e/noel chocolat§7, ")
-              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel krampus§7, §e/noel palais [retirer]§7, §e/noel musique [chant]§7, §e/noel nouvelan§7, §e/noel reload");
+              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel krampus§7, §e/noel palais [retirer]§7, §e/noel neigezone [rayon|retirer]§7, §e/noel etoile§7, §e/noel deco retirer§7, §e/noel musique [chant]§7, §e/noel nouvelan§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }

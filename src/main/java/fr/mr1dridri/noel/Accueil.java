@@ -154,6 +154,15 @@ public final class Accueil {
             NoelMod.data.guide = m.getUUID().toString();
         }
 
+        // Enseigne flottante au-dessus de la porte
+        Deco.retirer(level.getServer(), "noelmod_deco_chalet");
+        BlockPos enseigne = b.monde(4, 5, -2);
+        Deco.texte(level.getServer(), enseigne.getX() + 0.5, enseigne.getY(), enseigne.getZ() + 0.5,
+                "[{text:\"❄ Chalet d'accueil ❄\",color:\"white\",bold:true},{text:\"\\nParle au guide à l'intérieur !\",color:\"green\",bold:false}]",
+                1.4f, "noelmod_deco_chalet");
+        BlockPos etoile = b.monde(4, 10, 3);
+        Deco.etoile(level.getServer(), etoile.getX() + 0.5, etoile.getY() + 0.5, etoile.getZ() + 0.5, 1.2f, "noelmod_deco_chalet");
+
         // Point d'apparition : juste derrière la porte, regard vers le guide
         BlockPos spawn = b.monde(4, 1, 1);
         float yawSpawn = d.toYRot();

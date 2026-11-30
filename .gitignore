@@ -1,3 +1,4 @@
 build/
 .devlibs/
 *.class
+pack/noel-shaders-test.zip

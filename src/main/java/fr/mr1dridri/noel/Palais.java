@@ -51,6 +51,7 @@ public final class Palais {
     private static final List<String> journal = new ArrayList<>();
     private static int dernierPourcent;
     private static List<String> aRetirer;
+    private static double[] decoEtoile, decoTexte;
     private static int indexRetrait;
 
     public static boolean enCours() {
@@ -239,6 +240,9 @@ public final class Palais {
         if (Files.exists(fichier(level.getServer()))) return "Un palais existe déjà (/noel palais retirer d'abord).";
         BlockPos centre = pied.relative(d, R + 12);
         Plan p = concevoir(level, centre, d);
+        BlockPos sommet = p.w(0, 17 + 18 + 14 + 4, 4), porte = p.w(0, 12, -R - 2);
+        decoEtoile = new double[]{sommet.getX() + 0.5, sommet.getY() + 1.5, sommet.getZ() + 0.5};
+        decoTexte = new double[]{porte.getX() + 0.5, porte.getY(), porte.getZ() + 0.5};
         aPoser = new ArrayList<>(p.blocs.entrySet());
         aPoser.sort(Comparator.comparingInt(e -> BlockPos.getY(e.getKey()))); // de bas en haut
         index = 0;
@@ -308,6 +312,12 @@ public final class Palais {
             ecrireJournal(s);
             aPoser = null;
             Fx.broadcast(s, "§b§l❄ Le palais de glace est terminé ! §r§7(" + journal.size() + " blocs) Allez le visiter !");
+            if (decoEtoile != null) {
+                Deco.etoile(s, decoEtoile[0], decoEtoile[1], decoEtoile[2], 3f, "noelmod_deco_palais");
+                Deco.texte(s, decoTexte[0], decoTexte[1], decoTexte[2],
+                        "[{text:\"❄ Palais des Glaces ❄\",color:\"aqua\",bold:true},{text:\"\\nDemeure de la Reine des Neiges\",color:\"white\",bold:false}]",
+                        3f, "noelmod_deco_palais");
+            }
             journal.clear();
         }
     }
@@ -333,6 +343,7 @@ public final class Palais {
         if (!Files.exists(f)) return "Aucun palais à retirer.";
         try {
             aRetirer = new ArrayList<>(Files.readAllLines(f, StandardCharsets.UTF_8));
+            Deco.retirer(level.getServer(), "noelmod_deco_palais");
             java.util.Collections.reverse(aRetirer); // du haut vers le bas
             indexRetrait = 0;
             niveau = level;

@@ -131,6 +131,7 @@ public class NoelMod implements ModInitializer {
             Krampus.tick(s);
             Flocons.tick(s);
             Palais.tick(s);
+            Deco.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));

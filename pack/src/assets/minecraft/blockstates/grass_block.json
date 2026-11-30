@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "snowy=false": [
+      {
+        "model": "noelmod:block/herbe_enneigee"
+      },
+      {
+        "model": "noelmod:block/herbe_enneigee",
+        "y": 90
+      },
+      {
+        "model": "noelmod:block/herbe_enneigee",
+        "y": 180
+      },
+      {
+        "model": "noelmod:block/herbe_enneigee",
+        "y": 270
+      }
+    ],
+    "snowy=true": {
+      "model": "minecraft:block/grass_block_snow"
+    }
+  }
+}

@@ -30,8 +30,38 @@ public final class Fx {
     public static final int OR = 0xFFD54F;
     public static final int BLANC = 0xFFFFFF;
 
+    /** Avec le pack de ressources, les émojis sont remplacés par des icônes en pixel art (police du pack). */
+    private static final String[][] ICONES = {{"❄", "\uE000"}, {"🎁", "\uE001"}, {"🎄", "\uE002"}, {"🎅", "\uE003"}};
+
     public static Component txt(String s) {
+        if (NoelMod.config != null && NoelMod.config.packRessources) s = icones(s);
         return Component.literal(s);
+    }
+
+    /** Remplace les émojis par les glyphes du pack, en blanc (pour garder leurs couleurs), puis restaure la couleur du texte. */
+    static String icones(String s) {
+        StringBuilder out = new StringBuilder();
+        String couleur = "§f";
+        String styles = "";
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            String c = new String(Character.toChars(cp));
+            if (cp == '§' && i + 1 < s.length()) {
+                char code = Character.toLowerCase(s.charAt(i + 1));
+                if ("0123456789abcdef".indexOf(code) >= 0) { couleur = "§" + code; styles = ""; }
+                else if (code == 'r') { couleur = "§f"; styles = ""; }
+                else styles += "§" + code;
+                out.append(s, i, i + 2);
+                i += 2;
+                continue;
+            }
+            String glyphe = null;
+            for (String[] ic : ICONES) if (ic[0].equals(c)) glyphe = ic[1];
+            if (glyphe != null) out.append("§f").append(glyphe).append(couleur).append(styles);
+            else out.append(c);
+            i += Character.charCount(cp);
+        }
+        return out.toString();
     }
 
     public static void broadcast(MinecraftServer server, String msg) {
