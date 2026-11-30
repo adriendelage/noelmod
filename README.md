@@ -20,6 +20,11 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Chocolat chaud** : lait + fèves de cacao + sucre + bol → régénération + résistance.
 - **Chaussette de Noël** (case 1 de l'Avent ou chez le lutin) : accroche-la, clic droit le 25 décembre = cadeaux.
 - **Chalet d'accueil** : `/noel spawn chalet` (op) construit un chalet de Noël devant toi (cheminée qui fume, sapin, tapis rouge, lanternes) et y fixe le spawn des nouveaux joueurs. Le **guide** (PNJ) explique les règles au clic droit et offre un kit de départ ; message de bienvenue pour les nouveaux ; `/regles` et `/spawn` pour tous. Règles éditables dans `config/noelmod.json` (`regles`, `nomServeur`).
+- **Quêtes du jour** 📜 : 3 quêtes par jour, les mêmes pour tous (tuer des zombies, couper des bûches, récolter, lancer des boules de neige...), `/quetes` ; cadeau + 10 ❄ par quête, bonus si les 3 sont finies.
+- **Flocons ❄** : monnaie gagnée partout (quêtes, Avent, Père Noël, Grinch, Krampus, chasse, course, bataille, concours), affichée dans le Tab ; `/classement` ; le n°1 porte le titre « 🎅 » devant son pseudo.
+- **Krampus** 👹 : boss hebdomadaire (samedi 20h par défaut, annoncé 2 min avant près du spawn) : 300 PV, barre de vie, invoque des lutins maléfiques ; chaque participant reçoit 3 cadeaux + lot rare + flocons, bonus pour le meilleur. `/noel krampus` pour le lancer à la main.
+- **Chants de Noël** 🎶 : Vive le vent, Douce nuit, We Wish You a Merry Christmas, Deck the Halls (domaine public) en notes ; le chalet en joue quand on s'approche, `/noel musique [chant]` pour tout le monde.
+- **Nouvel An** 🎆 : compte à rebours le 31 à 23:59:50, puis feu d'artifice géant et 32 fusées pour chacun (`/noel nouvelan` pour tester).
 - **Ambiance** : flocons, titre de bienvenue + compte à rebours, MOTD, cloches à minuit, zombies lutins, feux d'artifice les 24-25.
 - **Bataille de boules de neige** : `/bataille start [min]`, barre de boss, recharge auto, podium récompensé.
 

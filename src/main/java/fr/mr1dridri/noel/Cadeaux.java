@@ -106,6 +106,7 @@ public final class Cadeaux {
         }
 
         cadeau.shrink(1);
+        Quetes.cadeauOuvert(p);
         ServerLevel level = p.level();
         StringBuilder liste = new StringBuilder();
         for (ItemStack s : contenu) {

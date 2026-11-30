@@ -100,6 +100,24 @@ public class NoelConfig {
     public boolean kitBienvenue = true;
     public boolean commandeSpawn = true;
 
+    // --- Quêtes du jour, flocons ---
+    public boolean quetes = true;
+    /** Affiche les flocons dans la liste des joueurs (Tab) et le titre de Champion de Noël. */
+    public boolean floconsTab = true;
+
+    // --- Krampus (boss hebdomadaire) ---
+    public boolean krampus = true;
+    /** Jour de la semaine (MONDAY ... SUNDAY) et heure réelle du rendez-vous. */
+    public String krampusJour = "SATURDAY";
+    public int krampusHeure = 20;
+    public int krampusVie = 300;
+    public int krampusDureeMinutes = 10;
+
+    // --- Musique et Nouvel An ---
+    /** Le chalet joue des chants de Noël quand un joueur est à proximité. */
+    public boolean musiqueChalet = true;
+    public boolean nouvelAn = true;
+
     // --- Pack de ressources ---
     /** true quand le pack de Noël est imposé dans server.properties : textures des cadeaux + skin du Père Noël. */
     public boolean packRessources = false;

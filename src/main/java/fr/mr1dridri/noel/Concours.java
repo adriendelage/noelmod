@@ -109,6 +109,7 @@ public final class Concours {
             ServerPlayer p = s.getPlayerList().getPlayer(java.util.UUID.fromString(id));
             if (p != null) {
                 for (int k = 0; k < lots[i]; k++) Cadeaux.donner(p, Cadeaux.creer(Cadeaux.Type.PERE_NOEL, 0));
+                Flocons.ajouter(p, new int[]{30, 20, 10}[i], "concours de sapins");
                 if (i == 0) Cadeaux.tenuePereNoel().forEach(it -> Cadeaux.donner(p, it));
                 Fx.feuArtifice(p.level(), p.getX(), p.getY() + 1, p.getZ(), 1);
             }

@@ -81,30 +81,8 @@ public final class Fx {
         level.sendParticles(ParticleTypes.END_ROD, x, y, z, n / 2, 0.4, 0.6, 0.4, 0.05);
     }
 
-    /**
-     * « Vive le vent » (Jingle Bells, J. Pierpont 1857, domaine public) joué en cloches de note block.
-     * Notes en demi-tons du note block (0 = F#3 ... 24 = F#5).
-     */
-    private static final int[][] JINGLE = {
-            // {note, durée en ticks}
-            {10, 4}, {10, 4}, {10, 8},
-            {10, 4}, {10, 4}, {10, 8},
-            {10, 4}, {13, 4}, {6, 6}, {8, 2}, {10, 12},
-            {11, 4}, {11, 4}, {11, 6}, {11, 2},
-            {11, 4}, {10, 4}, {10, 4}, {10, 2}, {10, 2},
-            {10, 4}, {8, 4}, {8, 4}, {10, 4}, {8, 8}, {13, 8},
-    };
-
+    /** « Vive le vent » pour tout le monde. */
     public static void jingleBells(MinecraftServer server) {
-        int t = 0;
-        for (int[] note : JINGLE) {
-            final float pitch = (float) Math.pow(2.0, (note[0] - 12) / 12.0);
-            NoelMod.plus(t, () -> {
-                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    son(p.level(), p.getX(), p.getY() + 1, p.getZ(), SoundEvents.NOTE_BLOCK_BELL, 0.8f, pitch);
-                }
-            });
-            t += note[1];
-        }
+        Musique.jouerPourTous(server, Musique.chant("vive_le_vent"));
     }
 }

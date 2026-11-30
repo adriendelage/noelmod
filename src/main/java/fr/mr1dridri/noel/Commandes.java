@@ -45,6 +45,9 @@ public final class Commandes {
         d.register(literal("regles").executes(c -> { Accueil.afficherRegles(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("spawn").executes(c -> { Accueil.spawn(c.getSource().getPlayerOrException()); return 1; }));
 
+        d.register(literal("quetes").executes(c -> { Quetes.afficher(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(literal("classement").executes(c -> { Flocons.afficherClassement(c.getSource().getPlayerOrException()); return 1; }));
+
         d.register(literal("chasse").executes(c -> { Chasse.indice(c.getSource().getPlayerOrException()); return 1; }));
 
         d.register(literal("course")
@@ -142,6 +145,27 @@ public final class Commandes {
                             + sp.getX() + " " + sp.getY() + " " + sp.getZ() + "§a, face au guide."), true);
                     return 1;
                 })))
+                .then(literal("krampus").requires(OP).executes(c -> {
+                    var src = c.getSource();
+                    var pos = Outils.solAutour(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), 10, 16, src.getLevel().getRandom());
+                    if (pos == null || !Krampus.apparaitre(src.getServer(), src.getLevel(), pos)) {
+                        src.sendFailure(Fx.txt("Le Krampus est déjà là ou n'a pas pu apparaître."));
+                        return 0;
+                    }
+                    return 1;
+                }))
+                .then(literal("musique").requires(OP)
+                        .executes(c -> { Musique.jouerPourTous(c.getSource().getServer(), Musique.auHasard(c.getSource().getLevel().getRandom())); return 1; })
+                        .then(argument("chant", StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Musique.CHANTS.stream().map(Musique.Chant::id), b))
+                                .executes(c -> {
+                                    var ch = Musique.chant(StringArgumentType.getString(c, "chant"));
+                                    if (ch == null) { c.getSource().sendFailure(Fx.txt("Chant inconnu.")); return 0; }
+                                    Fx.broadcast(c.getSource().getServer(), "§d🎶 " + ch.titre());
+                                    Musique.jouerPourTous(c.getSource().getServer(), ch);
+                                    return 1;
+                                })))
+                .then(literal("nouvelan").requires(OP).executes(c -> { Reveillon.nouvelAn(c.getSource().getServer()); return 1; }))
                 .then(literal("grinch").requires(OP).executes(c -> {
                     var src = c.getSource();
                     if (!Grinch.apparaitre(src.getServer(), src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), src.getTextName())) {
@@ -230,6 +254,7 @@ public final class Commandes {
         sb.append("§e/avent calendrier §7— ton calendrier (cases ouvertes / ratées)\n");
         sb.append("§e/bataille §7— scores de la bataille de boules de neige en cours\n");
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
+        sb.append("§e/quetes §7— tes 3 quêtes du jour, §e/classement §7— les flocons ❄\n");
         sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet\n");
         sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");
         sb.append("§e/course §7— course de traîneaux (bateau) : §e/course go\n");
@@ -242,7 +267,7 @@ public final class Commandes {
               .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel grinch§7, §e/noel tempete [min|stop]§7, ")
               .append("§e/noel neige retirer§7, §e/noel chasse start|stop§7, §e/noel reveillon§7, §e/noel rennes§7, §e/noel lutin§7, ")
               .append("§e/noel bonhomme§7, §e/noel concours ouvrir|fermer§7, §e/noel chaussette§7, §e/noel chocolat§7, ")
-              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel reload");
+              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel krampus§7, §e/noel musique [chant]§7, §e/noel nouvelan§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }

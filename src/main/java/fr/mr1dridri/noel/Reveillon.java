@@ -18,7 +18,9 @@ public final class Reveillon {
     private static int derniereSeconde = -1;
 
     public static void tick(MinecraftServer s) {
-        if (!NoelMod.config.reveillon || NoelMod.tick() % 5 != 0) return;
+        if (NoelMod.tick() % 5 != 0 || NoelMod.data == null) return;
+        tickNouvelAn(s);
+        if (!NoelMod.config.reveillon) return;
         LocalDateTime t = LocalDateTime.now();
         if (t.getMonthValue() == 12 && t.getDayOfMonth() == 24 && t.getHour() == 23 && t.getMinute() == 59 && t.getSecond() >= 50) {
             int reste = 60 - t.getSecond();
@@ -37,6 +39,50 @@ public final class Reveillon {
                 NoelMod.data.save();
                 declencher(s);
             }
+        }
+    }
+
+    private static int derniereSecondeNA = -1;
+
+    private static void tickNouvelAn(MinecraftServer s) {
+        if (!NoelMod.config.nouvelAn) return;
+        LocalDateTime t = LocalDateTime.now();
+        if (t.getMonthValue() == 12 && t.getDayOfMonth() == 31 && t.getHour() == 23 && t.getMinute() == 59 && t.getSecond() >= 50) {
+            int reste = 60 - t.getSecond();
+            if (reste != derniereSecondeNA) {
+                derniereSecondeNA = reste;
+                for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+                    titre(p, "§e§l" + reste, "§fBientôt " + (t.getYear() + 1) + "...", 0, 22, 0);
+                    Fx.sonJoueur(p, SoundEvents.NOTE_BLOCK_PLING.value(), 1f, reste <= 3 ? 2f : 1f);
+                }
+            }
+        }
+        if (t.getMonthValue() == 1 && t.getDayOfMonth() == 1 && t.getHour() == 0) {
+            String cle = "nouvel-an-" + t.getYear();
+            if (!Boolean.TRUE.equals(NoelMod.data.reveillonDeclenche.get(cle))) {
+                NoelMod.data.reveillonDeclenche.put(cle, true);
+                NoelMod.data.save();
+                nouvelAn(s);
+            }
+        }
+    }
+
+    public static void nouvelAn(MinecraftServer s) {
+        int annee = LocalDateTime.now().getMonthValue() == 1 ? LocalDateTime.now().getYear() : LocalDateTime.now().getYear() + 1;
+        Fx.broadcast(s, "§e§l🎆 BONNE ANNÉE " + annee + " À TOUS ! 🎆");
+        ServerLevel ow = s.overworld();
+        var spawn = ow.getRespawnData().pos();
+        for (int i = 0; i < 60; i++) {
+            final int k = i;
+            NoelMod.plus(i * 5, () -> Fx.feuArtifice(ow, spawn.getX() + (k % 9 - 4) * 3, spawn.getY() + 2, spawn.getZ() + (k % 7 - 3) * 3, 1 + k % 3));
+        }
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            titre(p, "§e§l🎆 BONNE ANNÉE ! 🎆", "§f" + annee + " commence !", 10, 100, 30);
+            for (int i = 0; i < 12; i++) {
+                final int k = i;
+                NoelMod.plus(i * 8, () -> Fx.feuArtifice(p.level(), p.getX() + (k % 4 - 1.5) * 4, p.getY() + 1, p.getZ() + (k % 3 - 1) * 4, 1 + k % 2));
+            }
+            Cadeaux.donner(p, Cadeaux.fusees(32));
         }
     }
 

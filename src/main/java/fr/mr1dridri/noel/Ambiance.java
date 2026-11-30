@@ -64,6 +64,7 @@ public final class Ambiance {
                     && !NoelMod.data.aOuvert(d.getYear(), p.getUUID().toString(), d.getDayOfMonth())) {
                 Fx.msg(p, "§e🎁 La case du jour de ton calendrier de l'Avent t'attend : §f/avent");
             }
+            if (NoelMod.config.quetes) Fx.msg(p, "§6📜 Tes quêtes du jour t'attendent : §f/quetes");
             Fx.msg(p, "§7Tape §f/noel §7pour voir tout ce qui t'attend.");
             Fx.sonJoueur(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         });
@@ -119,6 +120,7 @@ public final class Ambiance {
     public static void entiteChargee(Entity e, ServerLevel level) {
         PereNoel.nettoyer(e);
         Grinch.nettoyer(e);
+        Krampus.nettoyer(e);
         Rennes.charge(e);
         Lutins.charge(e);
         Bonshommes.charge(e);
@@ -136,6 +138,8 @@ public final class Ambiance {
     /** Petite chance qu'un monstre tué lâche un cadeau. */
     public static void mort(LivingEntity e, DamageSource source) {
         Grinch.mort(e, source);
+        Krampus.mort(e, source);
+        if (source.getEntity() instanceof ServerPlayer qp) Quetes.tue(qp, e);
         if (!NoelMod.saisonActive()) return;
         if (!(e instanceof Enemy) || !(source.getEntity() instanceof ServerPlayer tueur)) return;
         if (!(e.level() instanceof ServerLevel lvl)) return;

@@ -150,6 +150,7 @@ public final class Grinch {
             NoelMod.plus(i * 8, () -> Fx.feuArtifice(lvl, e.getX() + k - 1, e.getY() + 1, e.getZ(), 1));
         }
         String qui = source.getEntity() instanceof ServerPlayer p ? p.getPlainTextName() : "quelqu'un";
+        if (source.getEntity() instanceof ServerPlayer tueur) Flocons.ajouter(tueur, 25, "Grinch");
         Fx.broadcast(NoelMod.server, "§a🎉 §e" + qui + " §aa attrapé le Grinch ! Les §e" + n + " cadeaux §avolés sont récupérés !");
         reset();
     }

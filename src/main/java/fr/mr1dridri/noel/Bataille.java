@@ -178,6 +178,7 @@ public final class Bataille {
             ServerPlayer p = s.getPlayerList().getPlayer(e.getKey());
             if (p != null) {
                 for (int k = 0; k < lots[i]; k++) Cadeaux.donner(p, Cadeaux.creer(Cadeaux.Type.BATAILLE, 0));
+                Flocons.ajouter(p, new int[]{20, 10, 5}[i], "bataille");
                 if (i == 0) {
                     for (int k = 0; k < 3; k++) {
                         NoelMod.plus(k * 10, () -> Fx.feuArtifice(p.level(), p.getX(), p.getY() + 1, p.getZ(), 1));

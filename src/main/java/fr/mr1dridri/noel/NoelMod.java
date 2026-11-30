@@ -79,12 +79,14 @@ public class NoelMod implements ModInitializer {
             data = NoelData.load(s.getWorldPath(LevelResource.ROOT).resolve("noelmod_data.json"));
             Ambiance.auDemarrage(s);
             Villages.auDemarrage(s);
+            Flocons.afficherTab(s);
             Traineaux.auDemarrage(s);
             LOGGER.info("[NoelMod] Ho ho ho ! Mod de Noël chargé ({}).", saisonActive() ? "saison active" : "hors saison");
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             PereNoel.partir(s, false);
             Grinch.fuite(s, false);
+            Krampus.repartir(s);
             Bataille.arreter(s, false);
             Villages.aLArret();
             if (data != null) data.save();
@@ -125,6 +127,8 @@ public class NoelMod implements ModInitializer {
             Bonshommes.tick(s);
             Course.tick(s);
             Accueil.tick(s);
+            Krampus.tick(s);
+            Flocons.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -134,6 +138,7 @@ public class NoelMod implements ModInitializer {
             Ambiance.connexion(p);
             Reveillon.connexion(p);
             if (data != null) Accueil.connexion(p);
+            if (data != null) Flocons.afficherTab(s);
             if (data != null) data.noms.put(p.getUUID().toString(), p.getPlainTextName());
             Bataille.connexion(p);
         });
@@ -142,6 +147,7 @@ public class NoelMod implements ModInitializer {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
             ItemStack s = player.getItemInHand(hand);
+            if (s.is(net.minecraft.world.item.Items.SNOWBALL)) Quetes.bouleLancee(sp);
             if (Cadeaux.estCadeau(s)) {
                 Cadeaux.ouvrir(sp, s);
                 return InteractionResult.SUCCESS;
@@ -171,5 +177,9 @@ public class NoelMod implements ModInitializer {
 
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);
         ServerLivingEntityEvents.AFTER_DEATH.register(Ambiance::mort);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, subis, bloque) -> Krampus.degat(entity, source, subis));
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+            if (player instanceof ServerPlayer sp) Quetes.casse(sp, state);
+        });
     }
 }

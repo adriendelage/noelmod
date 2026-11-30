@@ -100,6 +100,7 @@ public final class Chasse {
         NoelMod.data.chasseGagnant = p.getPlainTextName();
         NoelMod.data.save();
         for (int i = 0; i < 3; i++) Cadeaux.donner(p, Cadeaux.creer(Cadeaux.Type.PERE_NOEL, 0));
+        Flocons.ajouter(p, 30, "chasse aux cadeaux");
         Cadeaux.tirageRare(p.getRandom()).forEach(it -> Cadeaux.donner(p, it));
         Fx.feuArtifice(p.level(), p.getX(), p.getY() + 1, p.getZ(), 1);
         Fx.sonJoueur(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);

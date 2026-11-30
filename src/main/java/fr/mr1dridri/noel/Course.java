@@ -103,6 +103,7 @@ public final class Course {
         boolean record = ancien == null || ms < ancien;
         long meilleurGlobal = NoelMod.data.courseRecords.values().stream().mapToLong(Long::longValue).min().orElse(Long.MAX_VALUE);
         if (record) NoelMod.data.courseRecords.put(id, ms);
+        Flocons.ajouter(p, ms < meilleurGlobal ? 20 : 5, ms < meilleurGlobal ? "record de la course" : "course");
         NoelMod.data.save();
         Reveillon.titre(p, "§a§l" + format(ms), record ? "§6Nouveau record perso !" : "§7Record perso : " + format(ancien), 5, 50, 15);
         Fx.feuArtifice(p.level(), p.getX(), p.getY() + 1, p.getZ(), 1);

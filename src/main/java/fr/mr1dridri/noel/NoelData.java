@@ -41,6 +41,11 @@ public class NoelData {
     public float spawnYaw;
     public TreeSet<String> connus = new TreeSet<>();
     public TreeSet<String> kitDonne = new TreeSet<>();
+    // --- Quêtes, flocons, Krampus ---
+    public String quetesDate;
+    public Map<String, int[]> quetesProgres = new HashMap<>();
+    public Map<String, Integer> flocons = new HashMap<>();
+    public String krampusSemaine;
     /** uuid -> pseudo (pour les classements) */
     public Map<String, String> noms = new HashMap<>();
 
@@ -66,6 +71,8 @@ public class NoelData {
         if (d.reveillonDeclenche == null) d.reveillonDeclenche = new HashMap<>();
         if (d.noms == null) d.noms = new HashMap<>();
         if (d.connus == null) d.connus = new TreeSet<>();
+        if (d.quetesProgres == null) d.quetesProgres = new HashMap<>();
+        if (d.flocons == null) d.flocons = new HashMap<>();
         if (d.kitDonne == null) d.kitDonne = new TreeSet<>();
         d.file = file;
         return d;

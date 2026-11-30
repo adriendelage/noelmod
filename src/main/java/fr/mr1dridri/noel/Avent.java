@@ -37,6 +37,7 @@ public final class Avent {
         }
         NoelMod.data.marquer(d.getYear(), uuid, jour);
         Cadeaux.donner(p, Cadeaux.creer(Cadeaux.Type.AVENT, jour));
+        Flocons.ajouter(p, 2, "Avent");
         Fx.msg(p, "§aTu ouvres la case n°§f§l" + jour + "§a du calendrier ! §7(clic droit sur le cadeau pour l'ouvrir)");
         Fx.paillettes(p.level(), p.getX(), p.getY() + 1, p.getZ(), 16);
         Fx.sonJoueur(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.2f);

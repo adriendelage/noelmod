@@ -193,6 +193,7 @@ public final class PereNoel {
         String nom = p.getPlainTextName();
         if (servis.add(p.getUUID())) {
             Cadeaux.donner(p, Cadeaux.creer(Cadeaux.Type.PERE_NOEL, 0));
+            Flocons.ajouter(p, 2, "Père Noël");
             p.sendSystemMessage(Fx.txt("§c<🎅 Père Noël> §f" + String.format(MERCI[rnd.nextInt(MERCI.length)], nom)));
             Fx.paillettes(p.level(), e.getX(), e.getY() + 1.5, e.getZ(), 20);
             Fx.son(p.level(), e.getX(), e.getY(), e.getZ(), SoundEvents.NOTE_BLOCK_CHIME, 1f, 1.5f);

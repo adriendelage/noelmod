@@ -41,6 +41,7 @@ public final class Accueil {
     public static final String TAG_GUIDE = "noelmod_guide";
     private static final Map<UUID, Long> dernierSpawn = new HashMap<>();
     private static final Map<UUID, Long> dernierClic = new HashMap<>();
+    private static long prochaineMusique = 0;
 
     // ------------------------------------------------------------------ construction du chalet
 
@@ -216,6 +217,11 @@ public final class Accueil {
         ServerLevel ow = s.overworld();
         Entity e = ow.getEntity(UUID.fromString(NoelMod.data.guide));
         if (!(e instanceof Mannequin m)) return;
+        if (NoelMod.config.musiqueChalet && NoelMod.tick() >= prochaineMusique && Outils.plusProche(ow, m, 16, false) != null) {
+            var chant = Musique.auHasard(ow.getRandom());
+            int duree = Musique.jouerIci(ow, m.getX(), m.getY() + 1, m.getZ(), chant);
+            prochaineMusique = NoelMod.tick() + duree + 1200;
+        }
         ServerPlayer p = Outils.plusProche(ow, m, 8, false);
         if (p != null) {
             m.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition());
