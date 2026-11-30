@@ -152,6 +152,9 @@ public final class Accueil {
             m.addTag(TAG_GUIDE);
             level.addFreshEntity(m);
             NoelMod.data.guide = m.getUUID().toString();
+            // inamovible : on ne peut ni le pousser ni le déplacer
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
+                    "data merge entity " + m.getUUID() + " {immovable:1b,PersistenceRequired:1b}");
         }
 
         // Enseigne flottante au-dessus de la porte
@@ -221,7 +224,15 @@ public final class Accueil {
 
     // ------------------------------------------------------------------ guide, règles, bienvenue
 
+    /** Applique l'immobilité au guide existant (chalet construit avec une ancienne version). */
+    public static void proteger(MinecraftServer s) {
+        if (NoelMod.data == null || NoelMod.data.guide == null) return;
+        s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(),
+                "data merge entity " + NoelMod.data.guide + " {immovable:1b,PersistenceRequired:1b}");
+    }
+
     public static void tick(MinecraftServer s) {
+        if (NoelMod.tick() % 200 == 20) proteger(s);
         if (NoelMod.data == null || NoelMod.data.guide == null || NoelMod.tick() % 10 != 0) return;
         ServerLevel ow = s.overworld();
         Entity e = ow.getEntity(UUID.fromString(NoelMod.data.guide));

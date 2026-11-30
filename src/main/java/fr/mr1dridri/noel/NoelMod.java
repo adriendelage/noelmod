@@ -180,6 +180,9 @@ public class NoelMod implements ModInitializer {
 
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);
         ServerLivingEntityEvents.AFTER_DEATH.register(Ambiance::mort);
+        // Guide et Père Noël réellement immortels : même un joueur en créatif ne peut pas les blesser.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, montant) ->
+                !(Accueil.estGuide(entity) || entity.entityTags().contains(PereNoel.TAG)));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, subis, bloque) -> Krampus.degat(entity, source, subis));
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (player instanceof ServerPlayer sp) Quetes.casse(sp, state);

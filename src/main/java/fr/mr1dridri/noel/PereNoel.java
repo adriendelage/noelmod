@@ -165,6 +165,7 @@ public final class PereNoel {
             reset();
             return false;
         }
+        s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "data merge entity " + m.getUUID() + " {immovable:1b}");
 
         finTick = NoelMod.tick() + NoelMod.config.pereNoelDureeSecondes * 20L;
         servis.clear();
