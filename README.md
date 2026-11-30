@@ -25,6 +25,7 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Krampus** 👹 : boss hebdomadaire (samedi 20h par défaut, annoncé 2 min avant près du spawn) : 300 PV, barre de vie, invoque des lutins maléfiques ; chaque participant reçoit 3 cadeaux + lot rare + flocons, bonus pour le meilleur. `/noel krampus` pour le lancer à la main.
 - **Chants de Noël** 🎶 : Vive le vent, Douce nuit, We Wish You a Merry Christmas, Deck the Halls (domaine public) en notes ; le chalet en joue quand on s'approche, `/noel musique [chant]` pour tout le monde.
 - **Nouvel An** 🎆 : compte à rebours le 31 à 23:59:50, puis feu d'artifice géant et 32 fusées pour chacun (`/noel nouvelan` pour tester).
+- **Palais de glace** 🏰 : `/noel palais` (op) construit devant toi un énorme palais (~50 000 blocs, 65×65, ~50 de haut) : enceinte crénelée, 6 tours à flèches lumineuses, donjon avec salle du trône, lustres et colonnes, grande tour centrale, allée de glace bleue, fontaines gelées, pics de glace. Glace compactée/bleue qui ne fond pas. `/noel palais retirer` pour le faire fondre.
 - **Ambiance** : flocons, titre de bienvenue + compte à rebours, MOTD, cloches à minuit, zombies lutins, feux d'artifice les 24-25.
 - **Bataille de boules de neige** : `/bataille start [min]`, barre de boss, recharge auto, podium récompensé.
 

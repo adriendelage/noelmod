@@ -87,6 +87,7 @@ public class NoelMod implements ModInitializer {
             PereNoel.partir(s, false);
             Grinch.fuite(s, false);
             Krampus.repartir(s);
+            Palais.aLArret(s);
             Bataille.arreter(s, false);
             Villages.aLArret();
             if (data != null) data.save();
@@ -129,6 +130,7 @@ public class NoelMod implements ModInitializer {
             Accueil.tick(s);
             Krampus.tick(s);
             Flocons.tick(s);
+            Palais.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
