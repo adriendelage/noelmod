@@ -19,6 +19,7 @@ Les joueurs se connectent avec un client **vanilla**, rien à installer.
 - **Concours de sapins** : `/sapin inscrire`, `/noel concours ouvrir`, `/sapin visiter <joueur>`, `/vote <joueur>`, `/noel concours fermer` → podium récompensé.
 - **Chocolat chaud** : lait + fèves de cacao + sucre + bol → régénération + résistance.
 - **Chaussette de Noël** (case 1 de l'Avent ou chez le lutin) : accroche-la, clic droit le 25 décembre = cadeaux.
+- **Chalet d'accueil** : `/noel spawn chalet` (op) construit un chalet de Noël devant toi (cheminée qui fume, sapin, tapis rouge, lanternes) et y fixe le spawn des nouveaux joueurs. Le **guide** (PNJ) explique les règles au clic droit et offre un kit de départ ; message de bienvenue pour les nouveaux ; `/regles` et `/spawn` pour tous. Règles éditables dans `config/noelmod.json` (`regles`, `nomServeur`).
 - **Ambiance** : flocons, titre de bienvenue + compte à rebours, MOTD, cloches à minuit, zombies lutins, feux d'artifice les 24-25.
 - **Bataille de boules de neige** : `/bataille start [min]`, barre de boss, recharge auto, podium récompensé.
 

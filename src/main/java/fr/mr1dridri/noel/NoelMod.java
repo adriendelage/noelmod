@@ -124,6 +124,7 @@ public class NoelMod implements ModInitializer {
             Lutins.tick(s);
             Bonshommes.tick(s);
             Course.tick(s);
+            Accueil.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -132,6 +133,7 @@ public class NoelMod implements ModInitializer {
             ServerPlayer p = handler.getPlayer();
             Ambiance.connexion(p);
             Reveillon.connexion(p);
+            if (data != null) Accueil.connexion(p);
             if (data != null) data.noms.put(p.getUUID().toString(), p.getPlainTextName());
             Bataille.connexion(p);
         });
@@ -150,6 +152,10 @@ public class NoelMod implements ModInitializer {
         // Parler au Père Noël.
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+            if (Accueil.estGuide(entity)) {
+                if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) Accueil.parlerAuGuide(sp);
+                return InteractionResult.SUCCESS;
+            }
             if (entity.entityTags().contains(PereNoel.TAG)) {
                 if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) PereNoel.interaction(sp, entity);
                 return InteractionResult.SUCCESS;

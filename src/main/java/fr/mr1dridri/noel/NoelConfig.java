@@ -88,6 +88,18 @@ public class NoelConfig {
     public boolean bonshommes = true;
     public int bonshommesMax = 10;
 
+    // --- Accueil (chalet de spawn, guide, règles) ---
+    public String nomServeur = "Serveur de Dridri";
+    public java.util.List<String> regles = java.util.List.of(
+            "Respecte tout le monde : pas d'insultes ni de harcèlement.",
+            "Pas de grief : ne casse pas et ne vole pas les constructions des autres.",
+            "Pas de triche (x-ray, fly, hacks...).",
+            "Le PvP, c'est seulement si les deux joueurs sont d'accord (ou pendant /bataille).",
+            "Construis à au moins 50 blocs du spawn pour garder le chalet dégagé.",
+            "Amuse-toi et profite des animations de Noël (/noel) !");
+    public boolean kitBienvenue = true;
+    public boolean commandeSpawn = true;
+
     // --- Pack de ressources ---
     /** true quand le pack de Noël est imposé dans server.properties : textures des cadeaux + skin du Père Noël. */
     public boolean packRessources = false;

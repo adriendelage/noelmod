@@ -42,6 +42,9 @@ public final class Commandes {
                     return 1;
                 })));
 
+        d.register(literal("regles").executes(c -> { Accueil.afficherRegles(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(literal("spawn").executes(c -> { Accueil.spawn(c.getSource().getPlayerOrException()); return 1; }));
+
         d.register(literal("chasse").executes(c -> { Chasse.indice(c.getSource().getPlayerOrException()); return 1; }));
 
         d.register(literal("course")
@@ -131,6 +134,14 @@ public final class Commandes {
                             c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aApparition des traîneaux réactivée."), true);
                             return 1;
                         })))
+                .then(literal("spawn").requires(OP).then(literal("chalet").executes(c -> {
+                    var src = c.getSource();
+                    var dir = src.getEntity() != null ? src.getEntity().getDirection() : net.minecraft.core.Direction.NORTH;
+                    var sp = Accueil.construire(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), dir);
+                    c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§aChalet construit ! Les nouveaux joueurs apparaîtront en §e"
+                            + sp.getX() + " " + sp.getY() + " " + sp.getZ() + "§a, face au guide."), true);
+                    return 1;
+                })))
                 .then(literal("grinch").requires(OP).executes(c -> {
                     var src = c.getSource();
                     if (!Grinch.apparaitre(src.getServer(), src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()), src.getTextName())) {
@@ -219,6 +230,7 @@ public final class Commandes {
         sb.append("§e/avent calendrier §7— ton calendrier (cases ouvertes / ratées)\n");
         sb.append("§e/bataille §7— scores de la bataille de boules de neige en cours\n");
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
+        sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet\n");
         sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");
         sb.append("§e/course §7— course de traîneaux (bateau) : §e/course go\n");
         sb.append("§e/sapin §7— concours du plus beau sapin, §e/vote <joueur>\n");
@@ -230,7 +242,7 @@ public final class Commandes {
               .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel grinch§7, §e/noel tempete [min|stop]§7, ")
               .append("§e/noel neige retirer§7, §e/noel chasse start|stop§7, §e/noel reveillon§7, §e/noel rennes§7, §e/noel lutin§7, ")
               .append("§e/noel bonhomme§7, §e/noel concours ouvrir|fermer§7, §e/noel chaussette§7, §e/noel chocolat§7, ")
-              .append("§e/course depart|arrivee|reset§7, §e/noel reload");
+              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }
