@@ -36,7 +36,7 @@ public class NoelMod implements ModInitializer {
     public static NoelData data;
     public static MinecraftServer server;
 
-    private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("noelmod.json");
+    static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("noelmod.json");
 
     // ------------------------------------------------------------------ mini-planificateur
     private record Tache(long tick, Runnable action) {}

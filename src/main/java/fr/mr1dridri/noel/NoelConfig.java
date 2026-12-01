@@ -152,6 +152,8 @@ public class NoelConfig {
     public int montureSeuilTraineau = 100;
     /** La monture repart si personne ne la monte pendant ce temps. */
     public int montureAbandonSecondes = 60;
+    /** Seuils des montures fantastiques (id → flocons ❄ cumulés). Complété automatiquement au démarrage. */
+    public java.util.Map<String, Integer> montureSeuils = new java.util.LinkedHashMap<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
