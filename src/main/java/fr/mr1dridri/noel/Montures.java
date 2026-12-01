@@ -271,7 +271,13 @@ public final class Montures {
             decorer(m, t);
         }
         m.setHealth(m.getMaxHealth());
-        if (!lvl.addFreshEntity(m)) return null;
+        // À enregistrer AVANT addFreshEntity : l'événement de chargement d'entité appelle chargee(),
+        // qui supprimerait sinon cette monture en la prenant pour un fantôme d'avant redémarrage.
+        proprietaires.put(m.getUUID(), p != null ? p.getUUID() : new UUID(0, 0));
+        if (!lvl.addFreshEntity(m)) {
+            proprietaires.remove(m.getUUID());
+            return null;
+        }
         m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
         return m;
     }
@@ -352,6 +358,7 @@ public final class Montures {
         Invoquee i = new Invoquee(m.getUUID(), lvl, t, new Etat());
         for (int k = 0; k < n; k++) { m.tick(); bouger(m, i, in, yaw, pitch, true, null); }
         Vec3 r = m.position();
+        proprietaires.remove(m.getUUID());
         m.discard();
         return r;
     }
