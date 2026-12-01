@@ -48,6 +48,8 @@ public class NoelData {
     public String krampusSemaine;
     /** uuid -> pseudo (pour les classements) */
     public Map<String, String> noms = new HashMap<>();
+    /** Joueurs qui ont demandé à ne plus voir l'invitation Xaero's Minimap. */
+    public TreeSet<String> xaeroMasque = new TreeSet<>();
 
     private transient Path file;
 

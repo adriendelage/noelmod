@@ -45,7 +45,8 @@ public final class Commandes {
         d.register(literal("regles").executes(c -> { Accueil.afficherRegles(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("spawn").executes(c -> { Accueil.spawn(c.getSource().getPlayerOrException()); return 1; }));
 
-        d.register(literal("carte").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(literal("carte").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; })
+                .then(literal("masquer").executes(c -> { Carte.masquer(c.getSource().getPlayerOrException()); return 1; })));
         d.register(literal("minimap").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; }));
 
         d.register(literal("quetes").executes(c -> { Quetes.afficher(c.getSource().getPlayerOrException()); return 1; }));

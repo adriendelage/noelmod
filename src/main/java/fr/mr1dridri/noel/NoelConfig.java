@@ -139,6 +139,10 @@ public class NoelConfig {
     public boolean xaeroDesactiverMinimap = false;
     /** Envoie le code de réinitialisation Xaero à la connexion (lève un ancien fair-play). */
     public boolean xaeroResetALaConnexion = false;
+    /** À la connexion, invite les joueurs qui n'ont pas Xaero's Minimap à l'installer (liens cliquables). */
+    public boolean xaeroInviter = true;
+    /** Expulse (avec le lien) les joueurs sans Xaero's Minimap. Les opérateurs sont exemptés. */
+    public boolean xaeroObligatoire = false;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 

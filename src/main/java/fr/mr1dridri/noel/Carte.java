@@ -78,10 +78,61 @@ public final class Carte {
         }
     }
 
+    /** Xaero's Minimap / World Map détecté chez le joueur (canaux réseau déclarés par son client). */
+    public static boolean aXaero(ServerPlayer p) {
+        try {
+            for (var id : net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.getSendable(p))
+                if (id.getNamespace().startsWith("xaero")) return true;
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    /** Quelques secondes après la connexion (le temps que le client déclare ses canaux) : invitation ou expulsion. */
+    private static void verifier(ServerPlayer p) {
+        var c = NoelMod.config;
+        if (p.hasDisconnected() || c.xaeroDesactiverMinimap) return;
+        if (aXaero(p)) {
+            if (c.xaeroInviter) Fx.actionBar(p, "§a✔ Xaero's Minimap détecté §7— §e/carte§7 pour les lieux de Noël");
+            return;
+        }
+        if (c.xaeroObligatoire && !Commands_isOp(p)) {
+            p.connection.disconnect(Fx.txt("§c§l🗺 Xaero's Minimap est obligatoire sur ce serveur\n\n"
+                    + "§f1. Installe Fabric : §e" + URL_FABRIC + "\n"
+                    + "§f2. Ajoute Xaero's Minimap (Fabric 26.3) dans .minecraft/mods :\n§e" + URL_MINIMAP + "\n"
+                    + "§f3. Lance le profil Fabric et reconnecte-toi !"));
+            return;
+        }
+        if (!c.xaeroInviter || NoelMod.data == null || NoelMod.data.xaeroMasque.contains(p.getUUID().toString())) return;
+        MutableComponent m = Component.empty();
+        m.append(Fx.txt("§6§l🗺 Envie d'une minimap ? §r§7Ce serveur est compatible §eXaero's Minimap§7 :\n "));
+        m.append(lien("§a§n[Fabric]", URL_FABRIC, "1. Installe Fabric pour Minecraft 26.3"));
+        m.append(Fx.txt(" §7→ ")).append(lien("§a§n[Xaero's Minimap]", URL_MINIMAP, "2. Version Fabric 26.3 → .minecraft/mods"));
+        m.append(Fx.txt(" §7→ ")).append(lien("§a§n[World Map]", URL_WORLDMAP, "Optionnel : carte plein écran (M)"));
+        m.append(Fx.txt("\n "));
+        m.append(Component.literal("§e[Guide complet]").withStyle(st -> st
+                .withClickEvent(new ClickEvent.RunCommand("/carte"))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("§7Ouvre /carte")))));
+        m.append(Component.literal(" §8[Ne plus afficher]").withStyle(st -> st
+                .withClickEvent(new ClickEvent.RunCommand("/carte masquer"))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("§7Tu pourras toujours taper /carte")))));
+        p.sendSystemMessage(m);
+    }
+
+    public static void masquer(ServerPlayer p) {
+        if (NoelMod.data == null) return;
+        String id = p.getUUID().toString();
+        boolean masque = NoelMod.data.xaeroMasque.add(id);
+        if (!masque) NoelMod.data.xaeroMasque.remove(id);
+        NoelMod.data.save();
+        Fx.msg(p, masque ? "§7L'invitation minimap ne s'affichera plus. §8(/carte masquer pour la réactiver)"
+                         : "§aL'invitation minimap s'affichera de nouveau à la connexion.");
+    }
+
     /** À la connexion : codes Xaero selon la config (toujours un reset d'abord, pour appliquer les changements). */
     public static void connexion(ServerPlayer p) {
         var c = NoelMod.config;
         if (c == null) return;
+        NoelMod.plus(160, () -> verifier(p));
         if (!c.xaeroFairPlay && !c.xaeroDesactiverMinimap) {
             if (c.xaeroResetALaConnexion) p.sendSystemMessage(Component.literal(XAERO_RESET));
             return;
