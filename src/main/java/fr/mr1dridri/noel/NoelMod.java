@@ -133,6 +133,7 @@ public class NoelMod implements ModInitializer {
             Palais.tick(s);
             Deco.tick(s);
             Carte.tick(s);
+            Montures.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -163,6 +164,7 @@ public class NoelMod implements ModInitializer {
         // Parler au Père Noël.
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+            if (Montures.estMonture(entity)) return Montures.interaction(sp, entity, hand);
             if (Accueil.estGuide(entity)) {
                 if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) Accueil.parlerAuGuide(sp);
                 return InteractionResult.SUCCESS;
@@ -181,10 +183,12 @@ public class NoelMod implements ModInitializer {
         });
 
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);
+        ServerEntityEvents.ENTITY_LOAD.register((e, lvl) -> Montures.chargee(e));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> Montures.deconnexion(handler.getPlayer()));
         ServerLivingEntityEvents.AFTER_DEATH.register(Ambiance::mort);
         // Guide et Père Noël réellement immortels : même un joueur en créatif ne peut pas les blesser.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, montant) ->
-                !(Accueil.estGuide(entity) || entity.entityTags().contains(PereNoel.TAG)));
+                !(Accueil.estGuide(entity) || entity.entityTags().contains(PereNoel.TAG) || Montures.invulnerable(entity)));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, subis, bloque) -> Krampus.degat(entity, source, subis));
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (player instanceof ServerPlayer sp) Quetes.casse(sp, state);

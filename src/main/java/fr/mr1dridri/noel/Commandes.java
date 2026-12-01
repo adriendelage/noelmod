@@ -49,6 +49,18 @@ public final class Commandes {
                 .then(literal("masquer").executes(c -> { Carte.masquer(c.getSource().getPlayerOrException()); return 1; })));
         d.register(literal("minimap").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; }));
 
+        d.register(literal("monture")
+                .executes(c -> { Montures.menu(c.getSource().getPlayerOrException()); return 1; })
+                .then(literal("renvoyer").executes(c -> { Montures.renvoyer(c.getSource().getPlayerOrException(), true); return 1; }))
+                .then(argument("type", StringArgumentType.word())
+                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Montures.ids(), b))
+                        .executes(c -> {
+                            var t = Montures.Type.depuis(StringArgumentType.getString(c, "type"));
+                            if (t == null) { c.getSource().sendFailure(Fx.txt("Monture inconnue : renne, chameau ou traineau.")); return 0; }
+                            Montures.appeler(c.getSource().getPlayerOrException(), t);
+                            return 1;
+                        })));
+
         d.register(literal("quetes").executes(c -> { Quetes.afficher(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("classement").executes(c -> { Flocons.afficherClassement(c.getSource().getPlayerOrException()); return 1; }));
 
@@ -301,6 +313,7 @@ public final class Commandes {
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
         sb.append("§e/quetes §7— tes 3 quêtes du jour, §e/classement §7— les flocons ❄\n");
         sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet\n");
+        sb.append("§e/monture §7— renne, chameau des Rois mages, traîneau volant\n");
         sb.append("§e/carte §7— minimap Xaero (installation) + lieux et coordonnées\n");
         sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");
         sb.append("§e/course §7— course de traîneaux (bateau) : §e/course go\n");

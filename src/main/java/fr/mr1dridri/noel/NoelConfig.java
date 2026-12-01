@@ -144,6 +144,15 @@ public class NoelConfig {
     /** Expulse (avec le lien) les joueurs sans Xaero's Minimap. Les opérateurs sont exemptés. */
     public boolean xaeroObligatoire = false;
 
+    // --- Montures de Noël (/monture) ---
+    public boolean montures = true;
+    /** Flocons ❄ cumulés nécessaires pour débloquer chaque monture (les OP ont tout). */
+    public int montureSeuilRenne = 0;
+    public int montureSeuilChameau = 30;
+    public int montureSeuilTraineau = 100;
+    /** La monture repart si personne ne la monte pendant ce temps. */
+    public int montureAbandonSecondes = 60;
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static NoelConfig load(Path file) {

@@ -279,7 +279,7 @@ public final class Accueil {
         sb.append("§fBienvenue §e").append(p.getPlainTextName()).append("§f ! Voici les règles :\n");
         int i = 1;
         for (String r : NoelMod.config.regles) sb.append("§6").append(i++).append(". §f").append(r).append('\n');
-        sb.append("§7Revois-les quand tu veux avec §e/regles§7. Retour au chalet : §e/spawn§7. Animations de Noël : §e/noel§7. Minimap : §e/carte");
+        sb.append("§7Revois-les quand tu veux avec §e/regles§7. Retour au chalet : §e/spawn§7. Animations de Noël : §e/noel§7. Minimap : §e/carte§7. Montures : §e/monture");
         p.sendSystemMessage(Fx.txt(sb.toString()));
         Fx.sonJoueur(p, SoundEvents.VILLAGER_YES, 0.8f, 1.3f);
     }
