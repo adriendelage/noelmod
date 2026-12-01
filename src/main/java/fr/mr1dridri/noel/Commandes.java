@@ -45,6 +45,9 @@ public final class Commandes {
         d.register(literal("regles").executes(c -> { Accueil.afficherRegles(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("spawn").executes(c -> { Accueil.spawn(c.getSource().getPlayerOrException()); return 1; }));
 
+        d.register(literal("carte").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(literal("minimap").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; }));
+
         d.register(literal("quetes").executes(c -> { Quetes.afficher(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("classement").executes(c -> { Flocons.afficherClassement(c.getSource().getPlayerOrException()); return 1; }));
 
@@ -297,6 +300,7 @@ public final class Commandes {
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
         sb.append("§e/quetes §7— tes 3 quêtes du jour, §e/classement §7— les flocons ❄\n");
         sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet\n");
+        sb.append("§e/carte §7— minimap Xaero (installation) + lieux et coordonnées\n");
         sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");
         sb.append("§e/course §7— course de traîneaux (bateau) : §e/course go\n");
         sb.append("§e/sapin §7— concours du plus beau sapin, §e/vote <joueur>\n");

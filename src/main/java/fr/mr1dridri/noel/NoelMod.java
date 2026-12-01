@@ -132,6 +132,7 @@ public class NoelMod implements ModInitializer {
             Flocons.tick(s);
             Palais.tick(s);
             Deco.tick(s);
+            Carte.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -144,6 +145,7 @@ public class NoelMod implements ModInitializer {
             if (data != null) Flocons.afficherTab(s);
             if (data != null) data.noms.put(p.getUUID().toString(), p.getPlainTextName());
             Bataille.connexion(p);
+            Carte.connexion(p);
         });
 
         // Ouvrir un cadeau (clic droit dans le vide).

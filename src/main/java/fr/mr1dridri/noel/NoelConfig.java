@@ -128,6 +128,18 @@ public class NoelConfig {
     public float batailleDegats = 1.0f;
     public int batailleRecharge = 16;
 
+    // --- Cartes & minimap ---
+    /** Père Noël, Grinch et Krampus apparaissent sur la barre de localisation vanilla (couleur dédiée). */
+    public boolean balisesCarte = true;
+    /** Le guide du chalet apparaît aussi sur la barre de localisation (point doré). */
+    public boolean baliseChalet = true;
+    /** Xaero's Minimap : mode fair-play (pas de radar d'entités ni de mode grotte). */
+    public boolean xaeroFairPlay = false;
+    /** Xaero's Minimap : désactive complètement la minimap des joueurs. */
+    public boolean xaeroDesactiverMinimap = false;
+    /** Envoie le code de réinitialisation Xaero à la connexion (lève un ancien fair-play). */
+    public boolean xaeroResetALaConnexion = false;
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static NoelConfig load(Path file) {

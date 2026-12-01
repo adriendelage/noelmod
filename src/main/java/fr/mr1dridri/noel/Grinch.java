@@ -31,6 +31,11 @@ public final class Grinch {
     private static final int VERT = 0x4CAF50;
 
     private static UUID id;
+
+    /** L'entité actuellement présente (ou null). */
+    public static net.minecraft.world.entity.Entity entite() {
+        return id == null || niveau == null ? null : niveau.getEntity(id);
+    }
     private static ServerLevel niveau;
     private static long fin;
     private static boolean nuitPrecedente;
@@ -130,6 +135,7 @@ public final class Grinch {
             reset();
             return false;
         }
+        Carte.balise(z, Carte.COUL_GRINCH);
         fin = NoelMod.tick() + NoelMod.config.grinchDureeSecondes * 20L;
         level.sendParticles(ParticleTypes.LARGE_SMOKE, z.getX(), z.getY() + 1, z.getZ(), 30, 0.5, 1, 0.5, 0.02);
         Fx.son(level, z.getX(), z.getY(), z.getZ(), SoundEvents.WITCH_CELEBRATE, 1.5f, 0.8f);

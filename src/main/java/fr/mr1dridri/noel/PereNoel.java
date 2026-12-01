@@ -32,6 +32,11 @@ public final class PereNoel {
     private static final String NOM = "§c§l🎅 Père Noël";
 
     private static UUID santa;
+
+    /** Le Père Noël actuellement présent (ou null). */
+    public static net.minecraft.world.entity.Entity entite() {
+        return santa == null || santaLevel == null ? null : santaLevel.getEntity(santa);
+    }
     private static ServerLevel santaLevel;
     private static long finTick;
     private static final Set<UUID> servis = new HashSet<>();
@@ -166,6 +171,7 @@ public final class PereNoel {
             return false;
         }
         s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "data merge entity " + m.getUUID() + " {immovable:1b}");
+        Carte.balise(m, Carte.COUL_PERE_NOEL);
 
         finTick = NoelMod.tick() + NoelMod.config.pereNoelDureeSecondes * 20L;
         servis.clear();

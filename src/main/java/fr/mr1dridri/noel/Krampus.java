@@ -35,6 +35,11 @@ public final class Krampus {
 
     public static final String TAG = "noelmod_krampus";
     private static UUID id;
+
+    /** L'entité actuellement présente (ou null). */
+    public static net.minecraft.world.entity.Entity entite() {
+        return id == null || niveau == null ? null : niveau.getEntity(id);
+    }
     private static ServerLevel niveau;
     private static long fin;
     private static ServerBossEvent barre;
@@ -114,6 +119,7 @@ public final class Krampus {
             id = null;
             return false;
         }
+        Carte.balise(r, Carte.COUL_KRAMPUS);
         fin = NoelMod.tick() + NoelMod.config.krampusDureeMinutes * 1200L;
         degats.clear();
         noms.clear();
