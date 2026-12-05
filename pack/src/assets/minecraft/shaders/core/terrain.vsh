@@ -49,7 +49,9 @@ void main() {
         pos.z += cos(temps * 1.3 + phase * 1.3) * 0.035 * rafale;
         pos.y += sin(temps * 2.1 + phase * 0.7) * 0.012 * rafale;
     } else if (eau && fract(Position.y) > 0.5) {
-        pos.y += (sin(temps * 1.4 + monde.x * 0.8 + monde.z * 0.6) + sin(temps * 1.1 - monde.x * 0.5 + monde.z * 0.9)) * 0.022 - 0.05;
+        // houle douce, qui s'aplatit au loin (évite le scintillement des grandes étendues)
+        float calme = 1.0 - smoothstep(24.0, 64.0, length(pos));
+        pos.y += (sin(temps * 1.4 + monde.x * 0.8 + monde.z * 0.6) + sin(temps * 1.1 - monde.x * 0.5 + monde.z * 0.9)) * 0.018 * calme - 0.05;
     }
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
 

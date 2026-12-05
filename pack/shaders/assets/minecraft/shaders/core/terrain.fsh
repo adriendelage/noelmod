@@ -64,22 +64,37 @@ void main() {
     #endif
 
     #ifndef OIT_ALPHA_ONLY
-    // Eau : reflet du ciel plus fort en regard rasant (Fresnel) et un peu plus opaque au loin
+    // Eau : surface lisse et calme. Normale analytique tirée des mêmes vagues que terrain.vsh (pas de facettes),
+    // relief estompé avec la distance (pas de moiré sur les grandes étendues), reflet du ciel doux en regard rasant.
     if (noelEau > 0.5) {
-        vec3 n = normalize(cross(dFdx(noelPos), dFdy(noelPos)));
+        float dist = length(noelPos);
+        vec3 fn = normalize(cross(dFdx(noelPos), dFdy(noelPos)));
+        vec3 v = normalize(-noelPos);
+        vec3 n = fn;
         float tt = GameTime * 1200.0;
-        n = normalize(n + vec3(sin(noelMonde.x * 3.1 + tt * 2.0) * 0.07 + sin(noelMonde.z * 5.3 - tt * 1.4) * 0.04, 0.0,
-                               cos(noelMonde.z * 2.7 + tt * 1.7) * 0.07 + cos(noelMonde.x * 4.6 + tt * 1.2) * 0.04));
-        float fresnel = pow(1.0 - abs(dot(n, normalize(-noelPos))), 4.0);
-        color.rgb = mix(color.rgb, FogColor.rgb * 1.1, clamp(fresnel * 0.75, 0.0, 0.75));
-        color.a = mix(color.a, 1.0, fresnel * 0.6);
-        // éclats de lumière sur les vaguelettes
-        float eclat = fract(sin(dot(floor(noelMonde.xz * 8.0 + floor(tt * 3.0)), vec2(12.9898, 78.233))) * 43758.5453);
-        if (eclat > 0.992) color.rgb += vec3(0.25) * fresnel * 2.0;
+        if (abs(fn.y) > 0.6) {
+            float a = tt * 1.4 + noelMonde.x * 0.8 + noelMonde.z * 0.6;
+            float b = tt * 1.1 - noelMonde.x * 0.5 + noelMonde.z * 0.9;
+            float k = 0.11 * (1.0 - smoothstep(12.0, 48.0, dist));
+            n = normalize(vec3(-(0.8 * cos(a) - 0.5 * cos(b)) * k, 1.0, -(0.6 * cos(a) + 0.9 * cos(b)) * k));
+            if (fn.y < 0.0) n = -n; // vue depuis le dessous
+        }
+        float fresnel = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 5.0);
+        vec3 ciel = mix(FogColor.rgb, vec3(dot(FogColor.rgb, vec3(0.3333))), 0.25);
+        color.rgb = mix(color.rgb, ciel, clamp(fresnel * 0.55, 0.0, 0.4));
+        color.a = mix(color.a, 1.0, fresnel * 0.3);
+        // quelques reflets lents et discrets, seulement près du joueur
+        if (dist < 20.0) {
+            vec2 cel = floor(noelMonde.xz * 3.0);
+            float h = fract(sin(dot(cel, vec2(12.9898, 78.233))) * 43758.5453);
+            float ph = fract(h * 13.0 + tt * 0.2);
+            float tw = smoothstep(0.0, 0.5, ph) * (1.0 - smoothstep(0.5, 1.0, ph));
+            if (h > 0.997) color.rgb += vec3(0.10) * tw * (1.0 - dist / 20.0);
+        }
     }
     // Neige qui scintille
     float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-    if (luma > 0.78) {
+    if (noelEau < 0.5 && luma > 0.78) {
         vec3 cellule = floor(noelMonde * 16.0 + 0.001);
         float h = fract(sin(dot(cellule, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
         float t = fract(h * 7.0 + GameTime * 1200.0);
@@ -90,7 +105,7 @@ void main() {
     // Lueur : les pixels très lumineux et saturés (lanternes, braises, lave...) débordent un peu
     float maxc = max(color.r, max(color.g, color.b));
     float sat = maxc - min(color.r, min(color.g, color.b));
-    if (maxc > 0.82 && sat > 0.35) color.rgb += (color.rgb - 0.5) * 0.18 * smoothstep(0.82, 1.0, maxc);
+    if (noelEau < 0.5 && maxc > 0.82 && sat > 0.35) color.rgb += (color.rgb - 0.5) * 0.18 * smoothstep(0.82, 1.0, maxc);
     color.rgb = noel_grade(color.rgb);
     // Perspective atmosphérique : les lointains se fondent dans l'air et se désaturent
     float loin = clamp(sphericalVertexDistance / max(FogRenderDistanceEnd, 1.0), 0.0, 1.0);
