@@ -43,6 +43,7 @@ public final class Commandes {
                 })));
 
         d.register(literal("regles").executes(c -> { Accueil.afficherRegles(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(literal("home").executes(c -> { Home.demander(c.getSource().getPlayerOrException()); return 1; }));
         d.register(literal("spawn").executes(c -> { Accueil.spawn(c.getSource().getPlayerOrException()); return 1; }));
 
         d.register(literal("carte").executes(c -> { Carte.afficher(c.getSource().getPlayerOrException()); return 1; })
@@ -312,7 +313,7 @@ public final class Commandes {
         sb.append("§e/bataille §7— scores de la bataille de boules de neige en cours\n");
         sb.append("§7🎅 Le §cPère Noël §7passe certaines nuits : fais-lui un clic droit !\n");
         sb.append("§e/quetes §7— tes 3 quêtes du jour, §e/classement §7— les flocons ❄\n");
-        sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet\n");
+        sb.append("§e/regles §7— les règles du serveur, §e/spawn §7— retour au chalet, §e/home §7— retour à ton lit\n");
         sb.append("§e/monture §7— renne, chameau des Rois mages, traîneau volant\n");
         sb.append("§e/carte §7— minimap Xaero (installation) + lieux et coordonnées\n");
         sb.append("§e/chasse §7— indice chaud/froid pour la chasse aux cadeaux du jour\n");

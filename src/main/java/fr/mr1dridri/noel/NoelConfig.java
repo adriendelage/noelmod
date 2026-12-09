@@ -99,6 +99,12 @@ public class NoelConfig {
             "Amuse-toi et profite des animations de Noël (/noel) !");
     public boolean kitBienvenue = true;
     public boolean commandeSpawn = true;
+    /** /home : retour à son lit (ou ancre de réapparition). */
+    public boolean commandeHome = true;
+    /** Temps d'immobilité avant la téléportation (annulée si on bouge ou si on est touché). 0 = instantané. */
+    public int homeAttenteSecondes = 3;
+    /** Délai entre deux /home (les OP n'en ont pas). */
+    public int homeRechargeSecondes = 60;
 
     // --- Quêtes du jour, flocons ---
     public boolean quetes = true;

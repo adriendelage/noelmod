@@ -134,6 +134,7 @@ public class NoelMod implements ModInitializer {
             Deco.tick(s);
             Carte.tick(s);
             Montures.tick(s);
+            Home.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -184,7 +185,7 @@ public class NoelMod implements ModInitializer {
 
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);
         ServerEntityEvents.ENTITY_LOAD.register((e, lvl) -> Montures.chargee(e));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> Montures.deconnexion(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> { Montures.deconnexion(handler.getPlayer()); Home.deconnexion(handler.getPlayer()); });
         ServerLivingEntityEvents.AFTER_DEATH.register(Ambiance::mort);
         // Guide et Père Noël réellement immortels : même un joueur en créatif ne peut pas les blesser.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, montant) ->
