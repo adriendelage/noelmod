@@ -190,6 +190,7 @@ public class NoelMod implements ModInitializer {
         net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((msg, sender, params) -> Terminal.chat(msg, sender));
         ServerEntityEvents.ENTITY_LOAD.register(Ambiance::entiteChargee);
         ServerEntityEvents.ENTITY_LOAD.register((e, lvl) -> Montures.chargee(e));
+        ServerEntityEvents.ENTITY_LOAD.register((e, lvl) -> Maisons.entiteChargee(e));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> { Montures.deconnexion(handler.getPlayer()); Home.deconnexion(handler.getPlayer()); Terminal.deconnexion(handler.getPlayer()); });
         ServerLivingEntityEvents.AFTER_DEATH.register(Ambiance::mort);
         // Guide et Père Noël réellement immortels : même un joueur en créatif ne peut pas les blesser.

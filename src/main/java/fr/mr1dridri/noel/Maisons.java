@@ -431,6 +431,13 @@ public final class Maisons {
 
     static Maison premiere(MinecraftServer s) { charger(s); return maisons.isEmpty() ? null : maisons.get(0); }
 
+    /** Les maisons n'ont plus de textes flottants : on retire ceux des anciennes versions dès qu'ils se chargent. */
+    public static void entiteChargee(Entity e) {
+        if (!(e instanceof net.minecraft.world.entity.Display.TextDisplay)) return;
+        for (String t : e.entityTags())
+            if (t.startsWith("noelmod_maison_")) { NoelMod.plus(1, e::discard); return; }
+    }
+
     public static List<String> liste(MinecraftServer s) {
         charger(s);
         List<String> r = new ArrayList<>();
