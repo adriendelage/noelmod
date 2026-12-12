@@ -176,6 +176,25 @@ public final class Commandes {
                             c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eLe palais de glace fond..."), true);
                             return 1;
                         })))
+                .then(literal("maison").requires(OP)
+                        .executes(c -> {
+                            var src = c.getSource();
+                            var dir = src.getEntity() != null ? src.getEntity().getDirection() : net.minecraft.core.Direction.NORTH;
+                            String err = Maisons.construire(src.getServer().overworld(), net.minecraft.core.BlockPos.containing(src.getPosition()), dir);
+                            if (err != null) { src.sendFailure(Fx.txt(err)); return 0; }
+                            return 1;
+                        })
+                        .then(literal("retirer").executes(c -> {
+                            String err = Maisons.retirer(c.getSource().getServer().overworld(), net.minecraft.core.BlockPos.containing(c.getSource().getPosition()));
+                            if (err != null) { c.getSource().sendFailure(Fx.txt(err)); return 0; }
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + "§eMaison retirée (le contenu des coffres a été déposé devant la porte)."), true);
+                            return 1;
+                        }))
+                        .then(literal("liste").executes(c -> {
+                            var l = Maisons.liste(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Fx.txt(Fx.PREFIXE + (l.isEmpty() ? "§7Aucune maison." : "§eMaisons : §f" + String.join("§7, §f", l))), false);
+                            return 1;
+                        })))
                 .then(literal("neigezone").requires(OP)
                         .executes(c -> zoneNeige(c, 64))
                         .then(argument("rayon", IntegerArgumentType.integer(16, 256)).executes(c -> zoneNeige(c, IntegerArgumentType.getInteger(c, "rayon"))))
@@ -327,7 +346,7 @@ public final class Commandes {
               .append("§e/noel cadeau [joueurs]§7, §e/noel jingle§7, §e/noel villages§7, §e/noel traineaux§7, §e/noel grinch§7, §e/noel tempete [min|stop]§7, ")
               .append("§e/noel neige retirer§7, §e/noel chasse start|stop§7, §e/noel reveillon§7, §e/noel rennes§7, §e/noel lutin§7, ")
               .append("§e/noel bonhomme§7, §e/noel concours ouvrir|fermer§7, §e/noel chaussette§7, §e/noel chocolat§7, ")
-              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel krampus§7, §e/noel palais [retirer]§7, §e/noel neigezone [rayon|retirer]§7, §e/noel etoile§7, §e/noel deco retirer§7, §e/noel musique [chant]§7, §e/noel nouvelan§7, §e/noel reload");
+              .append("§e/course depart|arrivee|reset§7, §e/noel spawn chalet§7, §e/noel krampus§7, §e/noel palais [retirer]§7, §e/noel maison [retirer|liste]§7, §e/noel neigezone [rayon|retirer]§7, §e/noel etoile§7, §e/noel deco retirer§7, §e/noel musique [chant]§7, §e/noel nouvelan§7, §e/noel reload");
         }
         src.sendSuccess(() -> Fx.txt(sb.toString()), false);
     }

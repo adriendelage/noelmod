@@ -88,6 +88,7 @@ public class NoelMod implements ModInitializer {
             Grinch.fuite(s, false);
             Krampus.repartir(s);
             Palais.aLArret(s);
+            Maisons.aLArret(s);
             Bataille.arreter(s, false);
             Villages.aLArret();
             if (data != null) data.save();
@@ -135,6 +136,7 @@ public class NoelMod implements ModInitializer {
             Carte.tick(s);
             Montures.tick(s);
             Home.tick(s);
+            Maisons.tick(s);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> Commandes.enregistrer(dispatcher));
@@ -180,6 +182,8 @@ public class NoelMod implements ModInitializer {
         // Chaussettes de Noël (accrocher / ouvrir).
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer sp) || data == null) return InteractionResult.PASS;
+            InteractionResult r = Maisons.utiliser(sp, hand, hit);
+            if (r != InteractionResult.PASS) return r;
             return Chaussettes.utiliserBloc(sp, hand, hit);
         });
 
