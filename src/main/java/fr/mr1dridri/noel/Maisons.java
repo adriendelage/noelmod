@@ -65,6 +65,7 @@ public final class Maisons {
         transient List<BlockPos> coffres = List.of();
         transient Map<BlockPos, ItemStack> cadres = Map.of();
         transient long relu = -1000;
+        transient boolean sansTextes;
     }
 
     private static List<Maison> maisons;
@@ -354,17 +355,6 @@ public final class Maisons {
             if (level.addFreshEntity(cadre)) poses++;
         }
         if (poses < frames.size()) NoelMod.LOGGER.warn("[NoelMod] maison #{} : {}/{} cadres posés", id, poses, frames.size());
-        // textes flottants
-        String[] libelles = {
-                "[{text:\"⇩ Dépôt\",color:\"gold\",bold:true},{text:\"\\nTri automatique\",color:\"white\",bold:false},{text:\"\\nMaj + clic droit main vide : tout ranger\",color:\"gray\",bold:false}]",
-                "[{text:\"Divers\",color:\"aqua\",bold:true},{text:\"\\ntrop-plein (coffres sans cadre)\",color:\"gray\",bold:false}]",
-                "[{text:\"Salle des coffres\",color:\"gold\",bold:true},{text:\"\\nL'objet d'un cadre = ce que le coffre reçoit\",color:\"gray\",bold:false}]",
-        };
-        for (int[] t : textes) {
-            BlockPos tp = p.w(t[0], t[1], t[2]);
-            Deco.texte(level.getServer(), tp.getX() + 0.5, tp.getY() + 0.2, tp.getZ() + 0.5, libelles[t[3]], t[3] == 0 ? 0.6f : 0.7f, tag);
-        }
-
         Maison m = new Maison();
         m.id = id;
         m.origine = new int[]{o.getX(), o.getY(), o.getZ()};
@@ -531,6 +521,14 @@ public final class Maisons {
         for (Maison m : maisons) {
             BlockPos d0 = new BlockPos(m.depots.get(0)[0], m.depots.get(0)[1], m.depots.get(0)[2]);
             if (!level.isLoaded(d0)) continue;
+            if (!m.sansTextes) {
+                // anciennes versions : on retire les textes flottants au-dessus des coffres
+                m.sansTextes = true;
+                AABB z = new AABB(m.boite[0] - 2, m.boite[1] - 2, m.boite[2] - 2, m.boite[3] + 3, m.boite[4] + 12, m.boite[5] + 3);
+                String tag = "noelmod_maison_" + m.id;
+                for (Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, z, e -> e.entityTags().contains(tag)))
+                    e.discard();
+            }
             if (NoelMod.tick() - m.relu >= 100) relire(level, m);
             int budget = 9;
             for (int[] d : m.depots) {
