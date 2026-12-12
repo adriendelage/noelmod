@@ -89,6 +89,7 @@ public class NoelMod implements ModInitializer {
             Krampus.repartir(s);
             Palais.aLArret(s);
             Maisons.aLArret(s);
+            Ponts.aLArret(s);
             Bataille.arreter(s, false);
             Villages.aLArret();
             if (data != null) data.save();
