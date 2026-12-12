@@ -429,6 +429,8 @@ public final class Maisons {
         return false;
     }
 
+    static Maison premiere(MinecraftServer s) { charger(s); return maisons.isEmpty() ? null : maisons.get(0); }
+
     public static List<String> liste(MinecraftServer s) {
         charger(s);
         List<String> r = new ArrayList<>();
@@ -463,7 +465,7 @@ public final class Maisons {
         return null;
     }
 
-    private static void relire(ServerLevel level, Maison m) {
+    static void relire(ServerLevel level, Maison m) {
         AABB zone = new AABB(m.boite[0], m.boite[1], m.boite[2], m.boite[3] + 1, m.boite[4] + 1, m.boite[5] + 1);
         Set<BlockPos> depots = new HashSet<>();
         for (int[] d : m.depots) depots.add(new BlockPos(d[0], d[1], d[2]));
@@ -490,7 +492,7 @@ public final class Maisons {
     }
 
     /** Range une pile dans la salle : cadre identique → même famille → trop-plein. Renvoie le reste. */
-    private static ItemStack ranger(ServerLevel level, Maison m, ItemStack pile) {
+    static ItemStack ranger(ServerLevel level, Maison m, ItemStack pile) {
         if (pile.isEmpty()) return pile;
         String fam = famille(pile);
         List<BlockPos> exacts = new ArrayList<>(), familles = new ArrayList<>(), divers = new ArrayList<>();
@@ -557,9 +559,20 @@ public final class Maisons {
     // ------------------------------------------------------------------ Maj + clic droit sur un dépôt
 
     public static InteractionResult utiliser(ServerPlayer p, InteractionHand main, BlockHitResult hit) {
-        if (main != InteractionHand.MAIN_HAND || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         if (maisons == null || maisons.isEmpty()) return InteractionResult.PASS;
         BlockPos pos = hit.getBlockPos();
+        // clic droit normal sur le dépôt de l'étage : terminal de recherche
+        if (!p.isShiftKeyDown()) {
+            if (main != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            for (Maison m : maisons)
+                for (int[] d : m.depots)
+                    if (d[1] >= m.origine[1] && pos.getX() == d[0] && pos.getY() == d[1] && pos.getZ() == d[2]) {
+                        Terminal.ouvrir(p, m, pos.immutable());
+                        return InteractionResult.SUCCESS;
+                    }
+            return InteractionResult.PASS;
+        }
+        if (main != InteractionHand.MAIN_HAND || !p.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         for (Maison m : maisons) {
             for (int[] d : m.depots) {
                 if (pos.getX() != d[0] || pos.getY() != d[1] || pos.getZ() != d[2]) continue;
